@@ -1195,6 +1195,7 @@
       .pad-drag-grip { display: none; }
       .kana-pad-head { gap: 6px; margin-bottom: 8px; padding-bottom: 8px; cursor: default; }
       .kana-pad-controls { width: 100%; justify-content: space-between; }
+      .pad-mode-btn { padding: 4px 6px; font-size: 11.5px; }
       #kanaPadKeys { max-height: 36dvh; }
       .kana-key { height: 40px; font-size: 18px; }
       .pad-fab {
@@ -1399,8 +1400,9 @@
           <div class="kana-pad-controls">
             <div class="pad-mode-seg" id="padModeSeg">
               <button class="pad-mode-btn active" data-padmode="grouped" type="button">按行整齐</button>
+              <button class="pad-mode-btn" data-padmode="rowshuffled" type="button">按行打乱</button>
               <button class="pad-mode-btn" data-padmode="compact" type="button">精简候选</button>
-              <button class="pad-mode-btn" data-padmode="shuffled" type="button">随机打乱</button>
+              <button class="pad-mode-btn" data-padmode="shuffled" type="button">全盘打乱</button>
             </div>
             <button class="btn btn-ghost btn-sm" id="shufflePadBtn" type="button" style="display:none;">打乱</button>
             <button class="btn btn-ghost btn-sm" id="resetPadPosBtn" type="button" style="display:none;">归位</button>
@@ -2731,11 +2733,13 @@
 
         kanaPadKeys.innerHTML = '';
 
-        if (state.padMode === 'grouped') {
+        if (state.padMode === 'grouped' || state.padMode === 'rowshuffled') {
+          const isRowShuffled = state.padMode === 'rowshuffled';
           const activeRowSet = new Set(allItems.map((it) => it.row));
           const buildGroup = (rowList, labelText, isDakuon) => {
             const visibleRows = rowList.filter((r) => activeRowSet.has(r));
             if (visibleRows.length === 0) return;
+            const orderedRows = isRowShuffled ? shuffle(visibleRows) : visibleRows;
             const label = document.createElement('div');
             label.className = 'kana-pad-section-label';
             label.textContent = labelText;
@@ -2743,26 +2747,37 @@
 
             const grid = document.createElement('div');
             grid.className = 'kana-pad-grouped';
-            visibleRows.forEach((rowName) => {
+            orderedRows.forEach((rowName) => {
               const rowEl = document.createElement('div');
               rowEl.className = `kana-pad-row ${isDakuon ? 'dakuon-row' : ''}`;
               const rowItems = allItems.filter((it) => it.row === rowName);
-              for (let col = 0; col < 5; col++) {
-                const found = rowItems.find((it) => it.col === col);
-                if (found) rowEl.appendChild(createKanaKeyButton(found));
-                else {
+              if (isRowShuffled) {
+                const shuffledRow = shuffle(rowItems);
+                shuffledRow.forEach((it) => rowEl.appendChild(createKanaKeyButton(it)));
+                for (let k = shuffledRow.length; k < 5; k++) {
                   const emp = document.createElement('div');
                   emp.className = 'kana-key-empty';
                   emp.textContent = '·';
                   rowEl.appendChild(emp);
+                }
+              } else {
+                for (let col = 0; col < 5; col++) {
+                  const found = rowItems.find((it) => it.col === col);
+                  if (found) rowEl.appendChild(createKanaKeyButton(found));
+                  else {
+                    const emp = document.createElement('div');
+                    emp.className = 'kana-key-empty';
+                    emp.textContent = '·';
+                    rowEl.appendChild(emp);
+                  }
                 }
               }
               grid.appendChild(rowEl);
             });
             kanaPadKeys.appendChild(grid);
           };
-          buildGroup(SEION_ROWS, '清音 · 五十音行序', false);
-          buildGroup(DAKUON_ROWS, '浊音・半浊音', true);
+          buildGroup(SEION_ROWS, isRowShuffled ? '清音 · 行序与行内已打乱' : '清音 · 五十音行序', false);
+          buildGroup(DAKUON_ROWS, isRowShuffled ? '浊音・半浊音 · 已打乱' : '浊音・半浊音', true);
         } else if (state.padMode === 'compact') {
           const batchIds = new Set(state.questions.filter((q) => q.kind === 'kana').map((q) => q.item.id));
           const batchItems = Array.from(batchIds).map((id) => itemMap.get(id)).filter(Boolean);
