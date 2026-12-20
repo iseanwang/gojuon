@@ -1043,6 +1043,60 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Unfamiliarity Level Badges & Right-Click Context Menu */
+    .unfam-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700; line-height: 1;
+      padding: 2px 6px; border-radius: 999px; vertical-align: middle;
+      user-select: none;
+    }
+    .unfam-badge.lv1 { background: var(--amber-soft); color: var(--amber); }
+    .unfam-badge.lv2 { background: var(--vermilion-soft); color: var(--vermilion); }
+    .unfam-badge.lv3 { background: var(--vermilion); color: #ffffff; }
+
+    .chart-cell .unfam-badge {
+      position: absolute; top: 5px; right: 5px; padding: 2px 5px; font-size: 9.5px;
+    }
+    .kana-key { position: relative; }
+    .kana-key .key-mark-dot {
+      position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%;
+    }
+    .kana-key .key-mark-dot.lv1 { background: var(--amber); }
+    .kana-key .key-mark-dot.lv2 { background: var(--vermilion); }
+    .kana-key .key-mark-dot.lv3 { background: #a81c14; box-shadow: 0 0 0 1.5px var(--vermilion-soft); }
+
+    .kana-ctx-menu {
+      position: fixed; z-index: 1300; min-width: 210px;
+      background: var(--surface); border: 1.5px solid var(--border-strong);
+      border-radius: 14px; box-shadow: var(--shadow-lg);
+      padding: 6px; display: none;
+      animation: fadeIn 0.12s ease;
+    }
+    .kana-ctx-menu.open { display: block; }
+    .ctx-head {
+      padding: 6px 10px 7px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 700; color: var(--ink);
+    }
+    .ctx-head span.ctx-sub { font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+    .ctx-item {
+      width: 100%; border: none; background: transparent; color: var(--ink);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 8px 10px; border-radius: 9px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      text-align: left; transition: var(--transition);
+    }
+    .ctx-item:hover { background: var(--surface-soft); }
+    .ctx-item.active { background: var(--indigo-soft); color: var(--indigo); }
+    .ctx-item-left { display: flex; align-items: center; gap: 8px; }
+    .ctx-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .ctx-dot.lv0 { border: 1.5px solid var(--ink-muted); background: transparent; }
+    .ctx-dot.lv1 { background: var(--amber); }
+    .ctx-dot.lv2 { background: var(--vermilion); }
+    .ctx-dot.lv3 { background: #a81c14; box-shadow: 0 0 0 2px var(--vermilion-soft); }
+    .ctx-meta { font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono); }
+    .ctx-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+
     .settings-pill-btn {
       display: inline-flex;
       align-items: center;
@@ -1426,7 +1480,7 @@
         <div class="section-head">
           <div>
             <h2>五十音图 · 真人读音与字源</h2>
-            <p>点击任意卡片播放真人日语录音；悬停左上角「✎」可打开手写描红画板；右上圆点表示你的 FSRS 掌握度</p>
+            <p>点击播放真人读音 · 右键（手机长按）标记不熟悉等级 · 左上角「✎」手写描红</p>
           </div>
           <div class="segmented" id="chartDisplaySeg">
             <button class="seg-btn active" data-chart="both">平+片对照</button>
@@ -1665,6 +1719,9 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- RIGHT-CLICK / LONG-PRESS UNFAMILIARITY LEVEL MENU -->
+  <div class="kana-ctx-menu" id="kanaContextMenu" role="menu" aria-label="标记假名不熟悉等级"></div>
+
   <script>
     (() => {
       // ============================
@@ -1878,7 +1935,8 @@
           history: [],     // { ts, mode, total, correct, slow, score, avgRt, seconds }
           kanaStats: {},   // { [id]: { seen, correct, wrong, streak, lastWrongAt, lastSeenAt } }
           fsrs: {},        // { [`${id}:${skill}`]: { d, s, lastReview, reps, lapses, rtAvg } }
-          confusions: {}   // { [`${expectedId}->${typedId}`]: count }
+          confusions: {},  // { [`${expectedId}->${typedId}`]: count }
+          manualLevels: {} // { [id]: 1 | 2 | 3 } user-marked unfamiliarity level
         };
       }
 
@@ -1926,6 +1984,7 @@
         base.kanaStats = raw.kanaStats && typeof raw.kanaStats === 'object' ? raw.kanaStats : {};
         base.fsrs = raw.fsrs && typeof raw.fsrs === 'object' ? raw.fsrs : {};
         base.confusions = raw.confusions && typeof raw.confusions === 'object' ? raw.confusions : {};
+        base.manualLevels = raw.manualLevels && typeof raw.manualLevels === 'object' ? raw.manualLevels : {};
         if (Object.keys(base.kanaStats).length === 0 && raw.mistakes && typeof raw.mistakes === 'object') {
           Object.entries(raw.mistakes).forEach(([id, cnt]) => {
             const wrong = Number(cnt) || 0;
@@ -2094,6 +2153,156 @@
         return state.script === 'katakana' ? 'kata' : 'hira';
       }
 
+      const UNFAM_LEVELS = [
+        { level: 3, label: '重点死磕', short: '死磕', boost: 14.0, meta: '+14x' },
+        { level: 2, label: '很不熟悉', short: '生2',  boost: 7.5,  meta: '+7.5x' },
+        { level: 1, label: '有点生疏', short: '生1',  boost: 3.0,  meta: '+3x' },
+        { level: 0, label: '恢复自动', short: '',     boost: 0,    meta: '默认' }
+      ];
+
+      function getManualLevel(kanaId) {
+        const ml = getCurrentUser().stats.manualLevels || {};
+        return Number(ml[kanaId]) || 0;
+      }
+
+      function renderUnfamBadgeHtml(kanaId) {
+        const lv = getManualLevel(kanaId);
+        if (!lv) return '';
+        const info = UNFAM_LEVELS.find((x) => x.level === lv);
+        return info ? `<span class="unfam-badge lv${lv}" title="手动标记：${info.label}（右键可调整）">${info.short}</span>` : '';
+      }
+
+      function setManualLevel(kanaId, level) {
+        const stats = getCurrentUser().stats;
+        if (!stats.manualLevels) stats.manualLevels = {};
+        if (!level) delete stats.manualLevels[kanaId];
+        else stats.manualLevels[kanaId] = level;
+        saveUserStore();
+
+        const item = GOJUON.find((g) => g.id === kanaId);
+        const info = UNFAM_LEVELS.find((x) => x.level === level);
+        refreshKanaMarkVisuals(kanaId);
+        if (item && info) {
+          const disp = state.graded || !$('view-quiz').classList.contains('active')
+            ? `${item.hira}/${item.kata} (${item.romaji})`
+            : '该假名';
+          showToast(level ? `已标记 ${disp} 为「${info.label}」(${info.meta} 出现权重)` : `已取消 ${disp} 的手动标记`);
+        }
+      }
+
+      function refreshKanaMarkVisuals(kanaId) {
+        // Update live quiz card badges without clearing user inputs
+        state.questions.forEach((q, idx) => {
+          if (q.kind !== 'kana' || q.item.id !== kanaId) return;
+          const card = quizGrid.querySelector(`.q-card[data-index="${idx}"]`);
+          if (!card) return;
+          const slot = card.querySelector('.q-mark-slot');
+          if (slot) slot.innerHTML = renderUnfamBadgeHtml(kanaId);
+        });
+        // Update floating keypad dot
+        kanaPadKeys.querySelectorAll(`.kana-key[data-kana-id="${kanaId}"]`).forEach((btn) => {
+          const oldDot = btn.querySelector('.key-mark-dot');
+          if (oldDot) oldDot.remove();
+          const lv = getManualLevel(kanaId);
+          if (lv) {
+            const dot = document.createElement('span');
+            dot.className = `key-mark-dot lv${lv}`;
+            btn.appendChild(dot);
+          }
+        });
+        if ($('view-chart').classList.contains('active')) renderCharts();
+        if ($('view-stats').classList.contains('active')) renderStatsView();
+      }
+
+      const ctxMenuEl = document.getElementById('kanaContextMenu');
+
+      function closeKanaContextMenu() {
+        ctxMenuEl.classList.remove('open');
+      }
+
+      function openKanaContextMenu(kanaId, clientX, clientY, opts = {}) {
+        const item = GOJUON.find((g) => g.id === kanaId);
+        if (!item) return;
+        const curLv = getManualLevel(kanaId);
+        const spoilerFree = Boolean(opts.spoilerFree);
+        const headText = spoilerFree
+          ? (opts.label || '标记当前题假名')
+          : `${item.hira} / ${item.kata} · ${item.romaji}`;
+
+        ctxMenuEl.innerHTML = `
+          <div class="ctx-head">
+            <span>${escapeHtml(headText)}</span>
+            <span class="ctx-sub">不熟悉等级</span>
+          </div>
+          ${UNFAM_LEVELS.map((u) => `
+            <button type="button" class="ctx-item ${curLv === u.level ? 'active' : ''}" data-set-lv="${u.level}">
+              <span class="ctx-item-left">
+                <span class="ctx-dot lv${u.level}"></span>
+                <span>${u.label}</span>
+              </span>
+              <span class="ctx-meta">${curLv === u.level ? '✓' : u.meta}</span>
+            </button>
+          `).join('')}
+          ${!spoilerFree ? `
+            <div class="ctx-divider"></div>
+            <button type="button" class="ctx-item" data-ctx-action="audio">
+              <span class="ctx-item-left"><span>🔊 听真人发音</span></span>
+              <span class="ctx-meta">${item.romaji}</span>
+            </button>
+            <button type="button" class="ctx-item" data-ctx-action="trace">
+              <span class="ctx-item-left"><span>✎ 手写描红</span></span>
+              <span class="ctx-meta">${item.hOrigin}</span>
+            </button>
+          ` : ''}
+        `;
+
+        ctxMenuEl.querySelectorAll('[data-set-lv]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setManualLevel(kanaId, parseInt(btn.dataset.setLv, 10));
+            closeKanaContextMenu();
+          });
+        });
+        const audioBtn = ctxMenuEl.querySelector('[data-ctx-action="audio"]');
+        if (audioBtn) audioBtn.addEventListener('click', () => { playHumanAudio('kana', kanaId); closeKanaContextMenu(); });
+        const traceBtn = ctxMenuEl.querySelector('[data-ctx-action="trace"]');
+        if (traceBtn) traceBtn.addEventListener('click', () => { openTraceModal(item, state.script); closeKanaContextMenu(); });
+
+        ctxMenuEl.classList.add('open');
+        const mw = ctxMenuEl.offsetWidth || 216;
+        const mh = ctxMenuEl.offsetHeight || 220;
+        const x = Math.min(Math.max(8, clientX), window.innerWidth - mw - 8);
+        const y = Math.min(Math.max(8, clientY), window.innerHeight - mh - 8);
+        ctxMenuEl.style.left = `${x}px`;
+        ctxMenuEl.style.top = `${y}px`;
+      }
+
+      function attachKanaMarkTrigger(el, kanaId, getOpts) {
+        el.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openKanaContextMenu(kanaId, e.clientX, e.clientY, typeof getOpts === 'function' ? getOpts() : getOpts);
+        });
+        // Mobile long-press support (480ms)
+        let lpTimer = null;
+        let startX = 0, startY = 0;
+        el.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          lpTimer = setTimeout(() => {
+            lpTimer = null;
+            openKanaContextMenu(kanaId, startX, startY, typeof getOpts === 'function' ? getOpts() : getOpts);
+          }, 480);
+        }, { passive: true });
+        const cancelLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+        el.addEventListener('touchmove', (e) => {
+          if (!lpTimer || !e.touches[0]) return;
+          if (Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 12) cancelLp();
+        }, { passive: true });
+        el.addEventListener('touchend', cancelLp, { passive: true });
+        el.addEventListener('touchcancel', cancelLp, { passive: true });
+      }
+
       function getKanaWeight(kanaId, skill = getActiveSkill()) {
         const stats = getCurrentUser().stats;
         const ks = stats.kanaStats[kanaId];
@@ -2127,6 +2336,12 @@
           if (fc.s >= 3.0 && R >= 0.94 && (ks ? ks.streak >= 2 : true)) {
             weight *= 0.55; // Solidly memorized -> cool down
           }
+        }
+
+        const manualLv = getManualLevel(kanaId);
+        if (manualLv > 0) {
+          const info = UNFAM_LEVELS.find((x) => x.level === manualLv);
+          if (info) weight += info.boost;
         }
         return Number(Math.max(0.35, weight).toFixed(2));
       }
@@ -2478,7 +2693,7 @@
 
           card.innerHTML = `
             <div class="q-card-top">
-              <span class="q-index">#${String(idx + 1).padStart(2, '0')}</span>
+              <span class="q-index" style="display:inline-flex;align-items:center;gap:5px;">#${String(idx + 1).padStart(2, '0')}<span class="q-mark-slot">${q.kind === 'kana' ? renderUnfamBadgeHtml(q.item.id) : ''}</span></span>
               <div class="q-card-tools">
                 <button type="button" class="speak-mini" title="播放真人发音" style="${showTopSpeaker ? '' : 'visibility:hidden;'}" aria-label="真人发音">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -2570,6 +2785,13 @@
               focusNextInput(idx);
             }
           });
+
+          if (q.kind === 'kana') {
+            attachKanaMarkTrigger(card, q.item.id, () => ({
+              spoilerFree: !state.graded,
+              label: `#${String(idx + 1).padStart(2, '0')} · ${isAudioMode ? '听音题' : (state.drill === 'romaji2kana' ? q.item.romaji : (state.script === 'hiragana' ? q.item.hira : q.item.kata))}`
+            }));
+          }
 
           quizGrid.appendChild(card);
         });
@@ -2766,7 +2988,18 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'kana-key';
+        btn.dataset.kanaId = item.id;
         btn.textContent = ch;
+        const lv = getManualLevel(item.id);
+        if (lv) {
+          const dot = document.createElement('span');
+          dot.className = `key-mark-dot lv${lv}`;
+          btn.appendChild(dot);
+        }
+        attachKanaMarkTrigger(btn, item.id, () => ({
+          spoilerFree: !state.graded,
+          label: `假名「${ch}」`
+        }));
         btn.addEventListener('click', () => {
           if (state.graded) return;
           const inputs = Array.from(quizGrid.querySelectorAll('.q-input'));
@@ -3172,9 +3405,10 @@
           const mCls = getMasteryClass(item.id);
           const originTxt = showH && !showK ? item.hOrigin : (!showH && showK ? item.kOrigin : item.hOrigin);
 
+          const unfamBadge = renderUnfamBadgeHtml(item.id);
           cell.innerHTML = `
             <button type="button" class="chart-trace-btn" title="手写描红">✎</button>
-            ${mCls ? `<span class="mastery-dot ${mCls}" title="${mCls === 'mastered' ? '已熟练' : mCls === 'weak' ? '需复习' : '学习中'}"></span>` : ''}
+            ${unfamBadge || (mCls ? `<span class="mastery-dot ${mCls}" title="${mCls === 'mastered' ? '已熟练' : mCls === 'weak' ? '需复习' : '学习中'}"></span>` : '')}
             <div class="chart-kana-row">
               ${showH ? `<span class="chart-hira">${item.hira}</span>` : ''}
               ${showK ? `<span class="chart-kata" style="${!showH ? 'font-size:23px;color:var(--ink);' : ''}">${item.kata}</span>` : ''}
@@ -3182,6 +3416,7 @@
             <div class="chart-romaji">${item.romaji}</div>
             <div class="chart-origin">← ${originTxt}</div>
           `;
+          attachKanaMarkTrigger(cell, item.id, { spoilerFree: false });
           cell.addEventListener('click', (e) => {
             if (e.target.closest('.chart-trace-btn')) {
               openTraceModal(item, state.chartDisplay === 'kata' ? 'katakana' : 'hiragana');
@@ -3307,22 +3542,23 @@
         // Priority review queue
         const trackedIds = new Set([
           ...Object.keys(s.kanaStats || {}),
-          ...Object.keys(s.fsrs || {}).map((k) => k.split(':')[0])
+          ...Object.keys(s.fsrs || {}).map((k) => k.split(':')[0]),
+          ...Object.keys(s.manualLevels || {})
         ]);
         const priorityList = Array.from(trackedIds)
           .map((id) => {
             const ks = s.kanaStats[id] || { wrong: 0, correct: 0 };
             const fc = s.fsrs[getSkillKey(id, getActiveSkill())] || s.fsrs[getSkillKey(id, 'hira')] || s.fsrs[getSkillKey(id, 'kata')];
             const R = fc ? Math.round(computeRetrievability(fc) * 100) : null;
-            return { id, ks, fc, R, weight: getKanaWeight(id) };
+            return { id, ks, fc, R, lv: getManualLevel(id), weight: getKanaWeight(id) };
           })
-          .filter((x) => x.weight > 1.35 || x.ks.wrong > 0 || (x.R !== null && x.R < 90))
+          .filter((x) => x.lv > 0 || x.weight > 1.35 || x.ks.wrong > 0 || (x.R !== null && x.R < 90))
           .sort((a, b) => b.weight - a.weight)
-          .slice(0, 20);
+          .slice(0, 24);
 
         const weakContainer = $('weakKanaContainer');
         if (priorityList.length === 0) {
-          weakContainer.innerHTML = '<div class="empty-state">暂无待强化假名，继续保持！</div>';
+          weakContainer.innerHTML = '<div class="empty-state">暂无待强化假名（右键任意假名也可手动标记不熟悉等级）</div>';
           $('practiceDueBtn').disabled = true;
         } else {
           $('practiceDueBtn').disabled = false;
@@ -3333,16 +3569,18 @@
             if (!item) return;
             const chip = document.createElement('div');
             chip.className = 'weak-chip';
-            chip.title = '点击听真人读音';
+            chip.title = '点击听真人读音 · 右键调整不熟悉等级';
             chip.innerHTML = `
               <span class="wk-kana">${item.hira} / ${item.kata}</span>
               <span class="wk-meta">
                 <strong>${item.romaji}</strong>
+                ${renderUnfamBadgeHtml(item.id)}
                 ${R !== null ? ` · 留存 ${R}%` : ''}
                 ${ks.wrong > 0 ? ` · 错${ks.wrong}次` : ''}
                 <span class="weight-badge">${weight.toFixed(1)}x</span>
               </span>
             `;
+            attachKanaMarkTrigger(chip, item.id, { spoilerFree: false });
             chip.addEventListener('click', () => playHumanAudio('kana', item.id));
             grid.appendChild(chip);
           });
@@ -3815,7 +4053,11 @@
 
       $('practiceDueBtn').addEventListener('click', () => {
         const s = getCurrentUser().stats;
-        const trackedIds = new Set([...Object.keys(s.kanaStats || {}), ...Object.keys(s.fsrs || {}).map((k) => k.split(':')[0])]);
+        const trackedIds = new Set([
+          ...Object.keys(s.kanaStats || {}),
+          ...Object.keys(s.fsrs || {}).map((k) => k.split(':')[0]),
+          ...Object.keys(s.manualLevels || {})
+        ]);
         const items = Array.from(trackedIds)
           .sort((a, b) => getKanaWeight(b) - getKanaWeight(a))
           .slice(0, 12)
@@ -3835,9 +4077,16 @@
         showToast(`已重置「${u.name}」的档案`);
       });
 
-      // Global shortcuts
+      // Global shortcuts & Context menu dismissal
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#kanaContextMenu')) closeKanaContextMenu();
+      });
+      window.addEventListener('scroll', closeKanaContextMenu, { passive: true });
+      window.addEventListener('resize', closeKanaContextMenu, { passive: true });
+
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          closeKanaContextMenu();
           closeSettingsModal(false);
           $('userModalBackdrop').classList.remove('open');
           $('traceModalBackdrop').classList.remove('open');
