@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>五十音道场 · 科学记忆与真人听音训练</title>
   <style>
     :root {
@@ -262,10 +262,30 @@
     }
 
     .mode-ribbon-left {
+      width: 100%;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .mode-ribbon-top-row {
+      display: contents;
+    }
+
+    .mode-ribbon-right {
+      order: 3;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .mode-ribbon-drill-wrap {
+      order: 2;
+      display: flex;
+      align-items: center;
     }
 
     .segmented {
@@ -563,7 +583,6 @@
       transition: var(--transition);
     }
 
-    .q-card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-md); }
     .q-card.focused { border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft), var(--shadow-md); }
     .q-card.correct { border-color: var(--matcha); background: linear-gradient(180deg, var(--matcha-soft) 0%, var(--surface) 44%); }
     .q-card.hesitant { border-color: var(--amber); background: linear-gradient(180deg, var(--amber-soft) 0%, var(--surface) 44%); }
@@ -1022,21 +1041,206 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    .settings-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--indigo);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .settings-pill-btn:hover {
+      background: var(--indigo);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    [data-theme="dark"] .settings-pill-btn:hover { color: #0e131d; }
+
+    .meta-tag.clickable {
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .meta-tag.clickable:hover {
+      filter: brightness(0.95);
+      transform: translateY(-1px);
+    }
+
+    .mode-ribbon-drill-wrap {
+      display: flex;
+      align-items: center;
+    }
+
+    @media (hover: hover) {
+      .q-card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    }
+
     @media (max-width: 720px) {
       .kana-pad-grouped { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .app-shell { padding: 14px 12px 64px; }
-      .panel { padding: 16px; }
-      .quiz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .q-prompt { font-size: 32px; }
-      .q-prompt.romaji-prompt { font-size: 25px; }
-      .q-prompt.word-prompt { font-size: 24px; }
-      .q-input { font-size: 17px; padding: 8px; }
-      .gojuon-table { grid-template-columns: 36px repeat(5, minmax(0, 1fr)); gap: 5px; }
-      .chart-hira { font-size: 18px; }
-      .chart-kata { font-size: 15px; }
+      body.pad-open .app-shell { padding-bottom: 390px; }
+      .app-shell { padding: 12px 12px calc(76px + env(safe-area-inset-bottom)); }
+
+      /* Mobile 2-row compact header */
+      .topbar { gap: 10px; margin-bottom: 14px; }
+      .hanko-logo { width: 38px; height: 38px; font-size: 18px; border-radius: 10px; }
+      .brand-text h1 { font-size: 17px; }
+      .brand-text h1 .jp-sub { display: none; }
+      .brand-text p { display: none; }
+      .topbar-right { width: 100%; justify-content: space-between; gap: 8px; }
+      .nav-tabs { order: 2; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+      .nav-tab { padding: 8px 6px; font-size: 13px; text-align: center; }
+      .topbar-actions { order: 1; display: flex; align-items: center; gap: 7px; margin-left: auto; }
+      .user-chip-btn { height: 34px; font-size: 12.5px; padding: 0 10px 0 4px; }
+      .settings-pill-btn { height: 34px; padding: 0 11px; font-size: 12.5px; }
+      .icon-btn { width: 34px; height: 34px; }
+
+      /* Mobile mode ribbon: clean 2 rows + swipeable drill tabs */
+      .mode-ribbon {
+        padding: 10px 11px;
+        border-radius: 16px;
+        gap: 9px;
+        margin-bottom: 12px;
+      }
+      .mode-ribbon-left {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .mode-ribbon-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+      }
+      .mode-ribbon-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .mode-ribbon-drill-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .mode-ribbon-drill-wrap::-webkit-scrollbar { display: none; }
+      #drillSegment {
+        display: inline-flex;
+        min-width: max-content;
+      }
+      .seg-btn { padding: 7px 11px; font-size: 12.5px; }
+
+      /* Compact status strip */
+      .status-strip { gap: 8px; margin-bottom: 12px; font-size: 12px; padding: 0 2px; }
+      .progress-cluster { width: 100%; justify-content: space-between; }
+      .mini-progress-track { flex: 1; width: auto; max-width: none; }
+
+      /* Cards */
+      .panel { padding: 14px; border-radius: 16px; }
+      .quiz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .q-card { padding: 11px 10px 12px; border-radius: 14px; }
+      .q-prompt { font-size: 30px; margin: 2px 0; }
+      .q-prompt.romaji-prompt { font-size: 24px; }
+      .q-prompt.word-prompt { font-size: 22px; }
+      .audio-prompt-btn { width: 56px; height: 56px; }
+      .q-subhint { font-size: 11px; margin-bottom: 6px; }
+      /* >=16px prevents iOS Safari auto-zoom on focus */
+      .q-input, .text-input, .custom-count-wrap input { font-size: 16px; }
+      .q-input { padding: 8px 6px; }
+
+      /* Result Banner */
+      .result-banner { padding: 16px; border-radius: 16px; }
+      .result-left { gap: 14px; }
+      .score-ring-wrap { width: 78px; height: 78px; }
+      .score-ring-wrap svg { width: 78px; height: 78px; }
+      .score-ring-num { font-size: 21px; }
+      .result-summary h2 { font-size: 16.5px; }
+      .result-actions { width: 100%; }
+      .result-actions .btn { flex: 1; }
+
+      /* Mobile Quiz Footer: full-width thumb buttons */
+      .quiz-footer {
+        padding: 11px 12px;
+        border-radius: 14px;
+        margin-top: 14px;
+      }
+      .footer-hints { display: none; }
+      .footer-buttons { width: 100%; display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+      .footer-buttons .btn { width: 100%; padding: 11px 12px; font-size: 14.5px; }
+
+      /* Mobile Bottom-Sheet Floating Keypad */
+      .kana-pad-panel {
+        bottom: 0; left: 0; right: 0; transform: none;
+        width: 100%;
+        border-radius: 20px 20px 0 0;
+        border-left: none; border-right: none; border-bottom: none;
+        padding: 11px 12px calc(12px + env(safe-area-inset-bottom));
+      }
+      .pad-drag-grip { display: none; }
+      .kana-pad-head { gap: 6px; margin-bottom: 8px; padding-bottom: 8px; cursor: default; }
+      .kana-pad-controls { width: 100%; justify-content: space-between; }
+      #kanaPadKeys { max-height: 36dvh; }
+      .kana-key { height: 40px; font-size: 18px; }
+      .pad-fab {
+        right: 14px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        padding: 10px 15px;
+      }
+
+      /* Mobile Bottom-Sheet Modals with sticky header & footer */
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-card {
+        max-width: 100%;
+        max-height: 88dvh;
+        border-radius: 22px 22px 0 0;
+        padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      }
+      .modal-head {
+        position: sticky; top: -18px; z-index: 5;
+        background: var(--surface);
+        margin: -18px -16px 14px;
+        padding: 16px 16px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .modal-foot {
+        position: sticky; bottom: -18px; z-index: 5;
+        background: var(--surface);
+        margin: 12px -16px -18px;
+        padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+      }
+
+      /* Mobile Chart */
+      .gojuon-table { grid-template-columns: 32px repeat(5, minmax(0, 1fr)); gap: 4px; }
+      .chart-col-head, .chart-row-head { font-size: 11px; padding: 4px 2px; }
+      .chart-cell { padding: 7px 3px 6px; border-radius: 9px; }
+      .chart-kana-row { gap: 4px; }
+      .chart-hira { font-size: 17px; }
+      .chart-kata { font-size: 14px; }
+      .chart-romaji { font-size: 10.5px; }
       .chart-origin { display: none; }
+      .chart-trace-btn { opacity: 0.7; }
+
+      /* Mobile Stats */
+      .stats-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .stat-card { padding: 12px; }
+      .stat-card .sc-value { font-size: 22px; }
     }
   </style>
 </head>
@@ -1059,62 +1263,73 @@
           <button class="nav-tab" data-view="stats">成长档案</button>
         </nav>
 
-        <button class="user-chip-btn" id="openUserModalBtn" type="button" title="注册或切换学习账号">
-          <span class="user-avatar-dot" id="headerUserAvatar">あ</span>
-          <span id="headerUserName">默认学员</span>
-          <span style="font-size:11px;color:var(--ink-muted);">▾</span>
-        </button>
+        <div class="topbar-actions" style="display:flex;align-items:center;gap:8px;">
+          <button class="user-chip-btn" id="openUserModalBtn" type="button" title="注册或切换学习账号">
+            <span class="user-avatar-dot" id="headerUserAvatar">あ</span>
+            <span id="headerUserName">默认学员</span>
+            <span style="font-size:11px;color:var(--ink-muted);">▾</span>
+          </button>
 
-        <button class="icon-btn" id="openSettingsBtn" type="button" title="学习设置（题量、行范围、记忆算法）" aria-label="学习设置">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-        </button>
+          <button class="settings-pill-btn" id="openSettingsBtn" type="button" title="学习设置（题量、行范围、记忆算法）" aria-label="学习设置">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            设置
+          </button>
 
-        <button class="icon-btn" id="themeToggle" type="button" title="切换深浅色主题" aria-label="切换主题">
-          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        </button>
+          <button class="icon-btn" id="themeToggle" type="button" title="切换深浅色主题" aria-label="切换主题">
+            <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
 
     <!-- VIEW 1: MINIMALIST QUIZ -->
     <section id="view-quiz" class="view-section active">
-      <!-- Sleek Single-Line Mode Ribbon -->
+      <!-- Sleek Mode Ribbon -->
       <div class="mode-ribbon">
         <div class="mode-ribbon-left">
-          <div class="segmented" id="scriptSegment" aria-label="假名模式">
-            <button class="seg-btn active" data-script="hiragana">平假名 あ</button>
-            <button class="seg-btn" data-script="katakana">片假名 ア</button>
+          <div class="mode-ribbon-top-row">
+            <div class="segmented" id="scriptSegment" aria-label="假名模式">
+              <button class="seg-btn active" data-script="hiragana">平假名 あ</button>
+              <button class="seg-btn" data-script="katakana">片假名 ア</button>
+            </div>
+
+            <div class="mode-ribbon-right">
+              <button class="btn btn-primary btn-sm" id="ribbonSettingsBtn" type="button" title="调整题量、范围与记忆算法">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                题量/设置
+              </button>
+              <button class="btn btn-ghost btn-sm" id="startNewBatchBtn" type="button" title="生成新一批题目">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                换一批
+              </button>
+            </div>
           </div>
 
-          <div class="segmented" id="drillSegment" aria-label="训练模式">
-            <button class="seg-btn active" data-drill="romaji2kana">看音写字</button>
-            <button class="seg-btn" data-drill="kana2romaji">看字读音</button>
-            <button class="seg-btn" data-drill="audio2kana">听音默写</button>
-            <button class="seg-btn" data-drill="confusable">易混辨析</button>
-            <button class="seg-btn" data-drill="words">真词实战</button>
+          <div class="mode-ribbon-drill-wrap">
+            <div class="segmented" id="drillSegment" aria-label="训练模式">
+              <button class="seg-btn active" data-drill="romaji2kana">看音写字</button>
+              <button class="seg-btn" data-drill="kana2romaji">看字读音</button>
+              <button class="seg-btn" data-drill="audio2kana">听音默写</button>
+              <button class="seg-btn" data-drill="confusable">易混辨析</button>
+              <button class="seg-btn" data-drill="words">真词实战</button>
+            </div>
           </div>
-        </div>
-
-        <div class="mode-ribbon-right">
-          <button class="btn btn-ghost btn-sm" id="startNewBatchBtn" type="button" title="生成新一批题目">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-            换一批
-          </button>
         </div>
       </div>
 
       <!-- Quiet Contextual Status Strip -->
       <div class="status-strip">
         <div class="status-left">
-          <span class="meta-tag indigo" id="stageSummaryTag">阶段 1 · あ〜か行</span>
-          <span class="meta-tag" id="batchStrategyTag">FSRS 智能调度 · 10 题</span>
-          <button class="link-btn" id="quickSettingsLink" type="button">调整范围与算法</button>
+          <span class="meta-tag indigo clickable" id="stageSummaryTag" title="点击修改练习范围与题量">自由选行 · 10 行 (46音)</span>
+          <span class="meta-tag" id="batchStrategyTag">FSRS 智能调度 · 20 题</span>
+          <button class="link-btn" id="quickSettingsLink" type="button">⚙ 修改设置</button>
         </div>
         <div class="progress-cluster">
-          <span id="filledCountText">0 / 10</span>
+          <span id="filledCountText">0 / 20</span>
           <div class="mini-progress-track"><div class="mini-progress-fill" id="miniProgressFill"></div></div>
           <span class="timer-pill" id="timerDisplay">00:00</span>
         </div>
@@ -1265,11 +1480,11 @@
         <div class="setting-block-title">1. 学习路线与假名范围</div>
         <div class="setting-row">
           <div class="setting-row-info">
-            <strong>科学渐进闯关（推荐默认）</strong>
-            <span id="progressiveDesc">从 あ・か 行起步，当前阶段正确率 ≥ 85% 自动解锁下一行</span>
+            <strong>科学渐进闯关（可选）</strong>
+            <span id="progressiveDesc">开启后从 あ・か 行起步，正确率 ≥ 85% 自动解锁下一行；关闭则自由选行</span>
           </div>
           <label class="switch">
-            <input type="checkbox" id="optProgressive" checked />
+            <input type="checkbox" id="optProgressive" />
             <span class="switch-slider"></span>
           </label>
         </div>
@@ -1345,17 +1560,17 @@
         <div class="setting-block-title">3. 题量、播音与键盘</div>
         <div class="setting-row" style="flex-direction:column; align-items:flex-start;">
           <div class="setting-row-info">
-            <strong>每批题量（研究推荐 10 题短时高频）</strong>
+            <strong>每批题量（默认 20 题）</strong>
           </div>
           <div class="pill-row" id="countPills" style="margin-top:6px;">
             <button class="pill-btn" data-count="5" type="button">5</button>
-            <button class="pill-btn active" data-count="10" type="button">10</button>
+            <button class="pill-btn" data-count="10" type="button">10</button>
             <button class="pill-btn" data-count="15" type="button">15</button>
-            <button class="pill-btn" data-count="20" type="button">20</button>
+            <button class="pill-btn active" data-count="20" type="button">20</button>
             <button class="pill-btn" data-count="999" type="button">全部</button>
             <label class="custom-count-wrap">
               <span>自定</span>
-              <input type="number" id="customCountInput" min="1" max="71" value="10" />
+              <input type="number" id="customCountInput" min="1" max="71" value="20" />
             </label>
           </div>
           <div id="batchCapHint" style="font-size:12px; color:var(--amber); margin-top:6px; display:none;"></div>
@@ -1628,17 +1843,18 @@
       // ============================
       // 2. Research-Backed Default Preferences & Multi-User Store
       // ============================
-      function createDefaultPrefs(unlockedRows = 2) {
+      function createDefaultPrefs(unlockedRows = 10) {
         return {
-          progressive: true,          // Evidence-based row-by-row scaffolding (start with あ + か)
+          prefsVersion: 2,
+          progressive: false,         // Progressive mode off by default; full 46 Seion ready
           unlockedRowCount: unlockedRows, // 2..15
           manualRows: [...SEION_ROWS],
           fsrsEnabled: true,          // FSRS DSR + error weighting
-          fluencyEnabled: true,       // Response-time fluency (<1.5s Easy, >4s Hard)
+          fluencyEnabled: true,       // Mode-aware response-time fluency
           interleaveConfusable: true, // Pair confusable shapes in same batch
           showOrigin: true,           // Kanji origin hint shown after grading
           autoAudio: true,            // Auto-play human audio in listening mode
-          batchCount: 10              // Research sweet-spot short batch
+          batchCount: 20              // Default 20 questions per batch
         };
       }
 
@@ -1670,10 +1886,13 @@
       }
 
       function normalizePrefs(raw, hasHistory = false) {
-        const def = createDefaultPrefs(hasHistory ? 10 : 2);
+        const def = createDefaultPrefs(10);
         if (!raw || typeof raw !== 'object') return def;
+        // One-time migration from v1 defaults (progressive:true, batchCount:10) -> v2 (progressive:false, batchCount:20)
+        const isOldV1 = !raw.prefsVersion || raw.prefsVersion < 2;
         return {
-          progressive: typeof raw.progressive === 'boolean' ? raw.progressive : def.progressive,
+          prefsVersion: 2,
+          progressive: isOldV1 ? false : (typeof raw.progressive === 'boolean' ? raw.progressive : def.progressive),
           unlockedRowCount: Math.max(2, Math.min(ALL_ROWS.length, Number(raw.unlockedRowCount) || def.unlockedRowCount)),
           manualRows: Array.isArray(raw.manualRows) && raw.manualRows.length > 0 ? raw.manualRows : def.manualRows,
           fsrsEnabled: typeof raw.fsrsEnabled === 'boolean' ? raw.fsrsEnabled : def.fsrsEnabled,
@@ -1681,7 +1900,7 @@
           interleaveConfusable: typeof raw.interleaveConfusable === 'boolean' ? raw.interleaveConfusable : def.interleaveConfusable,
           showOrigin: typeof raw.showOrigin === 'boolean' ? raw.showOrigin : def.showOrigin,
           autoAudio: typeof raw.autoAudio === 'boolean' ? raw.autoAudio : def.autoAudio,
-          batchCount: Number(raw.batchCount) || def.batchCount
+          batchCount: isOldV1 && Number(raw.batchCount) === 10 ? 20 : (Number(raw.batchCount) || def.batchCount)
         };
       }
 
@@ -3252,7 +3471,7 @@
         if (userStore.users.some((u) => u.name.toLowerCase() === name.toLowerCase())) {
           showToast('该昵称已存在，请直接点击切换'); return;
         }
-        const u = createDefaultUser(name, state.selectedAvatar, 2);
+        const u = createDefaultUser(name, state.selectedAvatar, 10);
         userStore.users.unshift(u);
         userStore.activeUserId = u.id;
         saveUserStore();
@@ -3261,7 +3480,7 @@
         renderStatsView();
         startQuiz();
         $('userModalBackdrop').classList.remove('open');
-        showToast(`欢迎新学员「${name}」，已按研究默认开启第 1 关（あ・か行）！`);
+        showToast(`欢迎新学员「${name}」，默认全清音 46 音 · 每批 20 题！`);
       }
 
       // ============================
@@ -3352,6 +3571,8 @@
 
       // Settings Modal wiring
       $('openSettingsBtn').addEventListener('click', openSettingsModal);
+      $('ribbonSettingsBtn').addEventListener('click', openSettingsModal);
+      $('stageSummaryTag').addEventListener('click', openSettingsModal);
       $('quickSettingsLink').addEventListener('click', openSettingsModal);
       $('closeSettingsBtn').addEventListener('click', () => closeSettingsModal(false));
       $('applySettingsBtn').addEventListener('click', () => closeSettingsModal(true));
@@ -3421,8 +3642,8 @@
       });
 
       $('resetDefaultsBtn').addEventListener('click', () => {
-        getCurrentUser().prefs = createDefaultPrefs(2);
-        saveUserStore(); syncSettingsModalUI(); showToast('已恢复记忆科学推荐默认设置');
+        getCurrentUser().prefs = createDefaultPrefs(10);
+        saveUserStore(); syncSettingsModalUI(); showToast('已恢复默认设置（全清音 46 音 · 每批 20 题）');
       });
 
       // User Modal wiring
