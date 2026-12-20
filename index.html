@@ -1,0 +1,3558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五十音道场 · 科学记忆与真人听音训练</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --bg-pattern: radial-gradient(circle at 12% 12%, rgba(201, 74, 56, 0.055), transparent 40%),
+                    radial-gradient(circle at 88% 8%, rgba(44, 74, 112, 0.065), transparent 42%),
+                    radial-gradient(circle at 50% 92%, rgba(47, 122, 87, 0.045), transparent 45%);
+      --surface: #ffffff;
+      --surface-soft: #f4efe6;
+      --surface-hover: #ede5d8;
+      --border: #e7dfd1;
+      --border-strong: #d3c6b0;
+      --ink: #1e2430;
+      --ink-secondary: #5a6373;
+      --ink-muted: #8a92a3;
+      --indigo: #2c4a70;
+      --indigo-soft: rgba(44, 74, 112, 0.1);
+      --indigo-hover: #213a59;
+      --vermilion: #c94a38;
+      --vermilion-soft: rgba(201, 74, 56, 0.1);
+      --matcha: #2f7a57;
+      --matcha-soft: rgba(47, 122, 87, 0.11);
+      --amber: #c07b24;
+      --amber-soft: rgba(192, 123, 36, 0.13);
+      --shadow-sm: 0 2px 8px rgba(30, 36, 48, 0.04);
+      --shadow-md: 0 10px 28px rgba(30, 36, 48, 0.07);
+      --shadow-lg: 0 20px 54px rgba(30, 36, 48, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "PingFang SC", "Noto Sans JP", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", "Noto Serif JP", Georgia, serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #13161e;
+      --bg-pattern: radial-gradient(circle at 12% 12%, rgba(232, 107, 88, 0.09), transparent 40%),
+                    radial-gradient(circle at 88% 8%, rgba(107, 156, 224, 0.1), transparent 42%),
+                    radial-gradient(circle at 50% 92%, rgba(82, 184, 134, 0.07), transparent 45%);
+      --surface: #1c212d;
+      --surface-soft: #242a39;
+      --surface-hover: #2c3446;
+      --border: #2f374a;
+      --border-strong: #434f69;
+      --ink: #f1f3f8;
+      --ink-secondary: #adb6c8;
+      --ink-muted: #768096;
+      --indigo: #6f9fe2;
+      --indigo-soft: rgba(111, 159, 226, 0.16);
+      --indigo-hover: #88b2eb;
+      --vermilion: #ea6f5c;
+      --vermilion-soft: rgba(234, 111, 92, 0.16);
+      --matcha: #53ba88;
+      --matcha-soft: rgba(83, 186, 136, 0.15);
+      --amber: #e3a64c;
+      --amber-soft: rgba(227, 166, 76, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.52);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: var(--bg-pattern);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.pad-open .app-shell { padding-bottom: 360px; }
+
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 22px 20px 80px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .hanko-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--vermilion);
+      color: var(--vermilion);
+      background: var(--vermilion-soft);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      transform: rotate(-3deg);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand-text h1 .jp-sub {
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.14em;
+    }
+
+    .brand-text p {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 1px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .nav-tab:hover { color: var(--ink); }
+
+    .nav-tab.active {
+      background: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(44, 74, 112, 0.24);
+    }
+
+    [data-theme="dark"] .nav-tab.active { color: #0e131d; }
+
+    .user-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 12px 0 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .user-chip-btn:hover { border-color: var(--indigo); transform: translateY(-1px); }
+
+    .user-avatar-dot {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: var(--vermilion-soft);
+      border: 1.5px solid var(--vermilion);
+      color: var(--vermilion);
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .view-section { display: none; animation: fadeIn 0.22s ease; }
+    .view-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Minimalist Quiz Ribbon */
+    .mode-ribbon {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mode-ribbon-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover { color: var(--ink); }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--indigo);
+      box-shadow: 0 2px 6px rgba(30, 36, 48, 0.08);
+    }
+
+    .mode-ribbon-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Subtle Status Strip */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .meta-tag.indigo {
+      background: var(--indigo-soft);
+      border-color: transparent;
+      color: var(--indigo);
+    }
+
+    .meta-tag.vermilion {
+      background: var(--vermilion-soft);
+      border-color: transparent;
+      color: var(--vermilion);
+    }
+
+    .meta-tag.matcha {
+      background: var(--matcha-soft);
+      border-color: transparent;
+      color: var(--matcha);
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--indigo);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .link-btn:hover { opacity: 0.78; }
+
+    .progress-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .mini-progress-track {
+      width: 96px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--matcha));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .timer-pill {
+      font-family: var(--font-mono);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 17px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 5px 16px rgba(44, 74, 112, 0.22);
+    }
+
+    .btn-primary:hover { background: var(--indigo-hover); transform: translateY(-1px); }
+    [data-theme="dark"] .btn-primary { color: #0e131d; }
+
+    .btn-vermilion {
+      background: var(--vermilion);
+      color: #ffffff;
+      box-shadow: 0 5px 16px rgba(201, 74, 56, 0.24);
+    }
+
+    .btn-vermilion:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .btn-ghost:hover { background: var(--surface-soft); }
+
+    .btn-sm { font-size: 12.5px; padding: 6px 11px; border-radius: 9px; }
+
+    /* Result Banner */
+    .result-banner {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .result-banner.show {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .score-ring-wrap { position: relative; width: 92px; height: 92px; flex-shrink: 0; }
+    .score-ring-wrap svg { width: 92px; height: 92px; transform: rotate(-90deg); }
+    .score-ring-bg { fill: none; stroke: var(--surface-soft); stroke-width: 8; }
+    .score-ring-fg {
+      fill: none; stroke: var(--matcha); stroke-width: 8; stroke-linecap: round;
+      stroke-dasharray: 251.3; stroke-dashoffset: 251.3;
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .score-ring-text {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .score-ring-num { font-size: 25px; font-weight: 800; line-height: 1; font-family: var(--font-mono); }
+    .score-ring-label { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+
+    .result-summary h2 { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+
+    .grade-stamp {
+      display: inline-grid; place-items: center;
+      width: 33px; height: 33px; border-radius: 50%;
+      border: 2px solid var(--vermilion); color: var(--vermilion); background: var(--vermilion-soft);
+      font-family: var(--font-serif); font-size: 16px; font-weight: 700;
+      transform: rotate(-8deg);
+      animation: stampSlam 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes stampSlam {
+      from { transform: scale(2) rotate(-22deg); opacity: 0; }
+      to { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+
+    .result-summary p.comment { color: var(--ink-secondary); font-size: 13.5px; margin-top: 4px; }
+
+    .result-stats-row {
+      display: flex; gap: 10px; margin-top: 9px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600;
+    }
+
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--surface-soft); color: var(--ink-secondary);
+    }
+    .stat-pill.good { background: var(--matcha-soft); color: var(--matcha); }
+    .stat-pill.bad { background: var(--vermilion-soft); color: var(--vermilion); }
+    .stat-pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+    .unlock-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--matcha-soft);
+      color: var(--matcha);
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+    .unlock-banner.show { display: block; }
+
+    .result-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+
+    /* Quiz Cards Grid */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
+      gap: 14px;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 14px 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .q-card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .q-card.focused { border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft), var(--shadow-md); }
+    .q-card.correct { border-color: var(--matcha); background: linear-gradient(180deg, var(--matcha-soft) 0%, var(--surface) 44%); }
+    .q-card.hesitant { border-color: var(--amber); background: linear-gradient(180deg, var(--amber-soft) 0%, var(--surface) 44%); }
+    .q-card.wrong { border-color: var(--vermilion); background: linear-gradient(180deg, var(--vermilion-soft) 0%, var(--surface) 44%); }
+
+    .q-card-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .q-index { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+
+    .q-card-tools { display: flex; align-items: center; gap: 4px; }
+
+    .speak-mini {
+      width: 26px; height: 26px; border-radius: 50%; border: none;
+      background: transparent; color: var(--ink-muted);
+      display: grid; place-items: center; cursor: pointer; transition: var(--transition);
+    }
+    .speak-mini:hover, .speak-mini.playing { background: var(--indigo-soft); color: var(--indigo); }
+
+    .status-dot {
+      font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+    }
+    .status-dot.ok { background: var(--matcha); color: #fff; }
+    .status-dot.slow { background: var(--amber); color: #fff; }
+    .status-dot.no { background: var(--vermilion); color: #fff; }
+
+    .q-prompt {
+      font-size: 40px; font-weight: 700; line-height: 1.2;
+      margin: 4px 0 4px; color: var(--ink); user-select: none; text-align: center;
+    }
+    .q-prompt.romaji-prompt { font-family: var(--font-mono); font-size: 33px; letter-spacing: 0.03em; }
+    .q-prompt.word-prompt { font-size: 30px; letter-spacing: 0.04em; }
+
+    /* Audio-only big play button */
+    .audio-prompt-btn {
+      width: 66px; height: 66px; border-radius: 50%;
+      border: 2px solid var(--indigo);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      display: grid; place-items: center;
+      cursor: pointer; margin: 4px 0 6px;
+      transition: var(--transition);
+    }
+
+    .audio-prompt-btn:hover { background: var(--indigo); color: #fff; transform: scale(1.05); }
+    .audio-prompt-btn.playing {
+      background: var(--vermilion); border-color: var(--vermilion); color: #fff;
+      box-shadow: 0 0 0 8px var(--vermilion-soft);
+    }
+
+    .q-subhint { font-size: 11.5px; color: var(--ink-muted); min-height: 17px; margin-bottom: 8px; text-align: center; }
+
+    .q-input {
+      width: 100%; text-align: center; font-family: inherit;
+      font-size: 19px; font-weight: 700; padding: 9px 10px;
+      border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--surface-soft); color: var(--ink); outline: none; transition: var(--transition);
+    }
+    .q-input::placeholder { font-size: 12px; font-weight: 500; color: var(--ink-muted); }
+    .q-input:focus { background: var(--surface); border-color: var(--indigo); }
+    .q-card.correct .q-input { border-color: var(--matcha); color: var(--matcha); background: var(--surface); }
+    .q-card.hesitant .q-input { border-color: var(--amber); color: var(--amber); background: var(--surface); }
+    .q-card.wrong .q-input { border-color: var(--vermilion); color: var(--vermilion); background: var(--surface); }
+
+    .q-feedback {
+      width: 100%; margin-top: 9px; padding-top: 8px;
+      border-top: 1px dashed var(--border); text-align: center; font-size: 12px; display: none;
+    }
+    .q-card.graded .q-feedback { display: block; }
+
+    .fb-answer { font-weight: 700; color: var(--ink); font-size: 13px; }
+    .fb-answer .ans-main { color: var(--matcha); font-size: 15.5px; margin: 0 3px; }
+    .fb-pair { color: var(--ink-muted); font-size: 11.5px; margin-top: 2px; }
+    .fb-origin {
+      margin-top: 5px;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-soft); color: var(--indigo);
+      font-size: 11.5px; font-weight: 600;
+    }
+    .fb-warn { color: var(--amber); font-size: 11.5px; font-weight: 600; margin-top: 4px; }
+    .fb-tools { margin-top: 6px; display: flex; justify-content: center; gap: 6px; }
+    .mini-chip-btn {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-secondary);
+      font-family: inherit; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px; cursor: pointer; transition: var(--transition);
+    }
+    .mini-chip-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    /* Minimal Quiz Action Footer */
+    .quiz-footer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .footer-hints { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-secondary); }
+
+    kbd {
+      font-family: var(--font-mono); font-size: 11px; padding: 2px 6px;
+      border-radius: 5px; background: var(--surface-soft); border: 1px solid var(--border-strong); color: var(--ink);
+    }
+
+    .footer-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Floating Draggable Kana Keypad */
+    .kana-pad-panel {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      width: min(760px, calc(100vw - 24px));
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 13px 16px 14px;
+      box-shadow: 0 22px 60px rgba(20, 26, 40, 0.2), 0 4px 16px rgba(20, 26, 40, 0.08);
+      z-index: 600;
+      display: none;
+    }
+
+    [data-theme="dark"] .kana-pad-panel {
+      background: rgba(28, 33, 45, 0.94);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .kana-pad-panel.open { display: block; animation: padFloatIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .kana-pad-panel.dragged { bottom: auto; transform: none; animation: none; }
+
+    @keyframes padFloatIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+
+    .kana-pad-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; cursor: grab; user-select: none; touch-action: none;
+    }
+    .kana-pad-head.dragging { cursor: grabbing; }
+    .pad-drag-grip { color: var(--ink-muted); font-size: 14px; letter-spacing: -2px; opacity: 0.7; }
+    .kana-pad-active { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .pad-current-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--indigo-soft); color: var(--indigo); font-size: 12.5px; font-weight: 700;
+    }
+    .pad-current-pill .pad-prompt-val { font-family: var(--font-mono); font-size: 14.5px; color: var(--vermilion); }
+
+    .kana-pad-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pad-mode-seg {
+      display: inline-flex; background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 9px; padding: 2px; gap: 2px;
+    }
+    .pad-mode-btn {
+      border: none; background: transparent; color: var(--ink-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 4px 9px; border-radius: 7px; cursor: pointer; transition: var(--transition);
+    }
+    .pad-mode-btn.active { background: var(--surface); color: var(--indigo); box-shadow: 0 1px 4px rgba(30, 36, 48, 0.08); }
+
+    #kanaPadKeys { max-height: min(44vh, 330px); overflow-y: auto; padding-right: 2px; }
+
+    .kana-pad-section-label {
+      font-size: 11px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.05em;
+      margin: 10px 0 6px; display: flex; align-items: center; gap: 8px;
+    }
+    .kana-pad-section-label:first-child { margin-top: 0; }
+    .kana-pad-section-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .kana-pad-grouped { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; }
+    .kana-pad-row {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
+      align-items: center; background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 11px; padding: 5px 7px;
+    }
+    .kana-pad-row.dakuon-row { border-color: rgba(201, 74, 56, 0.24); }
+    .kana-key-empty { height: 34px; display: grid; place-items: center; color: var(--border-strong); font-size: 12px; user-select: none; }
+    .kana-pad-flat { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+
+    .kana-key {
+      height: 34px; width: 100%; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-family: inherit;
+      font-size: 17px; font-weight: 600; cursor: pointer; transition: var(--transition);
+      display: grid; place-items: center;
+    }
+    .kana-key:hover { background: var(--indigo); border-color: var(--indigo); color: #fff; transform: translateY(-1px); }
+    .kana-key.selected-val { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    [data-theme="dark"] .kana-key:hover { color: #0e131d; }
+
+    .pad-fab {
+      position: fixed; right: 22px; bottom: 22px; z-index: 550;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 16px; border-radius: 999px;
+      border: 1px solid var(--indigo); background: var(--indigo); color: #ffffff;
+      font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(44, 74, 112, 0.32); transition: var(--transition);
+    }
+    .pad-fab:hover { background: var(--indigo-hover); transform: translateY(-2px); }
+    [data-theme="dark"] .pad-fab { color: #0e131d; }
+    .pad-fab.hidden { display: none; }
+
+    /* Panels for Chart & Stats */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .section-head h2 { font-size: 18px; font-weight: 700; }
+    .section-head p { font-size: 13px; color: var(--ink-secondary); }
+
+    .chart-section-title {
+      font-size: 13.5px; font-weight: 700; color: var(--indigo);
+      margin: 18px 0 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .chart-section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .gojuon-table { display: grid; grid-template-columns: 54px repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .chart-col-head, .chart-row-head {
+      display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--ink-muted); padding: 6px;
+    }
+
+    .chart-cell {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 6px 8px; text-align: center; cursor: pointer; transition: var(--transition);
+      display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative;
+    }
+    .chart-cell:hover { background: var(--surface); border-color: var(--indigo); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .chart-cell.playing { border-color: var(--vermilion); background: var(--vermilion-soft); }
+    .chart-cell.empty { background: transparent; border: 1px dashed var(--border); opacity: 0.35; pointer-events: none; }
+
+    .mastery-dot {
+      position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%;
+    }
+    .mastery-dot.mastered { background: var(--matcha); }
+    .mastery-dot.learning { background: var(--amber); }
+    .mastery-dot.weak { background: var(--vermilion); }
+
+    .chart-trace-btn {
+      position: absolute; top: 5px; left: 5px;
+      width: 20px; height: 20px; border-radius: 6px; border: none;
+      background: transparent; color: var(--ink-muted); font-size: 11px;
+      display: grid; place-items: center; cursor: pointer; opacity: 0; transition: var(--transition);
+    }
+    .chart-cell:hover .chart-trace-btn { opacity: 1; }
+    .chart-trace-btn:hover { background: var(--indigo-soft); color: var(--indigo); }
+
+    .chart-kana-row { display: flex; align-items: baseline; justify-content: center; gap: 7px; }
+    .chart-hira { font-size: 23px; font-weight: 700; color: var(--ink); }
+    .chart-kata { font-size: 19px; font-weight: 600; color: var(--indigo); }
+    .chart-romaji { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--ink-muted); }
+    .chart-origin { font-size: 10.5px; color: var(--ink-muted); opacity: 0.85; }
+
+    /* Stats View */
+    .stats-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px 16px; }
+    .stat-card .sc-label { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+    .stat-card .sc-value { font-size: 26px; font-weight: 800; font-family: var(--font-mono); margin-top: 3px; color: var(--ink); }
+
+    .weak-grid { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+    .weak-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); cursor: pointer; transition: var(--transition);
+    }
+    .weak-chip:hover { border-color: var(--vermilion); background: var(--vermilion-soft); }
+    .weak-chip .wk-kana { font-size: 19px; font-weight: 700; }
+    .weak-chip .wk-meta { font-size: 12px; color: var(--ink-secondary); }
+    .weight-badge {
+      display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; background: var(--vermilion-soft); color: var(--vermilion); margin-left: 4px;
+    }
+
+    .history-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 15px; border-radius: 12px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-size: 13px; flex-wrap: wrap;
+    }
+    .history-score { font-family: var(--font-mono); font-weight: 800; font-size: 15.5px; }
+    .empty-state { text-align: center; padding: 30px 16px; color: var(--ink-muted); font-size: 13.5px; }
+
+    /* Modals & Settings Drawer */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 20, 30, 0.46);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+      padding: 18px; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.18s ease; }
+
+    .modal-card {
+      width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 22px 24px;
+    }
+
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .modal-head h3 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .setting-block {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .setting-block-title {
+      font-size: 12px; font-weight: 700; color: var(--indigo);
+      letter-spacing: 0.05em; margin-bottom: 10px; text-transform: uppercase;
+    }
+
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 0; border-bottom: 1px dashed var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .setting-row-info strong { font-size: 13.5px; display: block; color: var(--ink); }
+    .setting-row-info span { font-size: 12px; color: var(--ink-secondary); }
+
+    /* Switch */
+    .switch {
+      position: relative; width: 42px; height: 24px; flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-slider {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: var(--border-strong); cursor: pointer; transition: var(--transition);
+    }
+    .switch-slider::before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      border-radius: 50%; background: #fff; transition: var(--transition);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .switch input:checked + .switch-slider { background: var(--indigo); }
+    .switch input:checked + .switch-slider::before { transform: translateX(18px); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-secondary);
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: var(--transition);
+    }
+    .pill-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    [data-theme="dark"] .pill-btn.active { color: #0e131d; }
+
+    .custom-count-wrap {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 9px; font-size: 12px; color: var(--ink-secondary);
+    }
+    .custom-count-wrap input {
+      width: 40px; border: none; background: transparent; color: var(--ink);
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; text-align: center; outline: none;
+    }
+
+    .row-chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .row-chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 5px 9px; border-radius: 7px; cursor: pointer; transition: var(--transition);
+    }
+    .row-chip.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    [data-theme="dark"] .row-chip.active { color: #0e131d; }
+    .row-chip.dakuon-chip.active { background: var(--vermilion); border-color: var(--vermilion); color: #fff; }
+
+    /* User Modal styles */
+    .register-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px; }
+    .register-box label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-bottom: 8px; }
+    .register-row { display: flex; gap: 8px; }
+    .text-input {
+      flex: 1; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+      border-radius: 10px; padding: 8px 12px; font-family: inherit; font-size: 14px; outline: none;
+    }
+    .text-input:focus { border-color: var(--indigo); }
+    .avatar-picker { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+    .avatar-opt {
+      width: 31px; height: 31px; border-radius: 50%; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--ink-secondary); font-family: var(--font-serif);
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: var(--transition);
+    }
+    .avatar-opt.active { border-color: var(--vermilion); background: var(--vermilion-soft); color: var(--vermilion); transform: scale(1.06); }
+
+    .user-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .user-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 13px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--surface-soft); cursor: pointer; transition: var(--transition);
+    }
+    .user-row:hover { border-color: var(--indigo); background: var(--surface); }
+    .user-row.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .user-row-main { display: flex; align-items: center; gap: 10px; }
+    .user-row-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .user-active-tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--indigo); color: #fff; }
+    [data-theme="dark"] .user-active-tag { color: #0e131d; }
+    .user-row-meta { font-size: 12px; color: var(--ink-secondary); }
+    .user-del-btn {
+      border: none; background: transparent; color: var(--ink-muted); font-size: 12px;
+      padding: 5px 8px; border-radius: 7px; cursor: pointer;
+    }
+    .user-del-btn:hover { background: var(--vermilion-soft); color: var(--vermilion); }
+
+    .modal-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 12px; border-top: 1px dashed var(--border); flex-wrap: wrap;
+    }
+
+    /* Handwriting Trace Canvas Modal */
+    .trace-stage {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .trace-canvas-wrap {
+      position: relative; width: 260px; height: 260px; border-radius: 18px;
+      border: 2px solid var(--border-strong); background: var(--surface-soft); overflow: hidden;
+      touch-action: none;
+    }
+    .trace-grid-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, transparent 49.6%, rgba(140, 145, 160, 0.25) 49.6%, rgba(140, 145, 160, 0.25) 50.4%, transparent 50.4%),
+        linear-gradient(to bottom, transparent 49.6%, rgba(140, 145, 160, 0.25) 49.6%, rgba(140, 145, 160, 0.25) 50.4%, transparent 50.4%);
+    }
+    .trace-watermark {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 185px; font-weight: 500; color: var(--ink); opacity: 0.12;
+      pointer-events: none; user-select: none; line-height: 1;
+    }
+    #traceCanvas { position: relative; z-index: 2; width: 260px; height: 260px; cursor: crosshair; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease; z-index: 1200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 720px) {
+      .kana-pad-grouped { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: 14px 12px 64px; }
+      .panel { padding: 16px; }
+      .quiz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .q-prompt { font-size: 32px; }
+      .q-prompt.romaji-prompt { font-size: 25px; }
+      .q-prompt.word-prompt { font-size: 24px; }
+      .q-input { font-size: 17px; padding: 8px; }
+      .gojuon-table { grid-template-columns: 36px repeat(5, minmax(0, 1fr)); gap: 5px; }
+      .chart-hira { font-size: 18px; }
+      .chart-kata { font-size: 15px; }
+      .chart-origin { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Clean Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="hanko-logo" aria-hidden="true">あ</div>
+        <div class="brand-text">
+          <h1>五十音道场 <span class="jp-sub">ごじゅうおん</span></h1>
+          <p>FSRS 记忆曲线 · 反应时流利度 · 真人日语配音</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <nav class="nav-tabs" aria-label="主导航">
+          <button class="nav-tab active" data-view="quiz">随堂练习</button>
+          <button class="nav-tab" data-view="chart">五十音图</button>
+          <button class="nav-tab" data-view="stats">成长档案</button>
+        </nav>
+
+        <button class="user-chip-btn" id="openUserModalBtn" type="button" title="注册或切换学习账号">
+          <span class="user-avatar-dot" id="headerUserAvatar">あ</span>
+          <span id="headerUserName">默认学员</span>
+          <span style="font-size:11px;color:var(--ink-muted);">▾</span>
+        </button>
+
+        <button class="icon-btn" id="openSettingsBtn" type="button" title="学习设置（题量、行范围、记忆算法）" aria-label="学习设置">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="themeToggle" type="button" title="切换深浅色主题" aria-label="切换主题">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: MINIMALIST QUIZ -->
+    <section id="view-quiz" class="view-section active">
+      <!-- Sleek Single-Line Mode Ribbon -->
+      <div class="mode-ribbon">
+        <div class="mode-ribbon-left">
+          <div class="segmented" id="scriptSegment" aria-label="假名模式">
+            <button class="seg-btn active" data-script="hiragana">平假名 あ</button>
+            <button class="seg-btn" data-script="katakana">片假名 ア</button>
+          </div>
+
+          <div class="segmented" id="drillSegment" aria-label="训练模式">
+            <button class="seg-btn active" data-drill="romaji2kana">看音写字</button>
+            <button class="seg-btn" data-drill="kana2romaji">看字读音</button>
+            <button class="seg-btn" data-drill="audio2kana">听音默写</button>
+            <button class="seg-btn" data-drill="confusable">易混辨析</button>
+            <button class="seg-btn" data-drill="words">真词实战</button>
+          </div>
+        </div>
+
+        <div class="mode-ribbon-right">
+          <button class="btn btn-ghost btn-sm" id="startNewBatchBtn" type="button" title="生成新一批题目">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            换一批
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiet Contextual Status Strip -->
+      <div class="status-strip">
+        <div class="status-left">
+          <span class="meta-tag indigo" id="stageSummaryTag">阶段 1 · あ〜か行</span>
+          <span class="meta-tag" id="batchStrategyTag">FSRS 智能调度 · 10 题</span>
+          <button class="link-btn" id="quickSettingsLink" type="button">调整范围与算法</button>
+        </div>
+        <div class="progress-cluster">
+          <span id="filledCountText">0 / 10</span>
+          <div class="mini-progress-track"><div class="mini-progress-fill" id="miniProgressFill"></div></div>
+          <span class="timer-pill" id="timerDisplay">00:00</span>
+        </div>
+      </div>
+
+      <!-- Result Banner -->
+      <div class="result-banner" id="resultBanner">
+        <div class="result-left">
+          <div class="score-ring-wrap">
+            <svg viewBox="0 0 96 96">
+              <circle class="score-ring-bg" cx="48" cy="48" r="40" />
+              <circle class="score-ring-fg" id="scoreRingFg" cx="48" cy="48" r="40" />
+            </svg>
+            <div class="score-ring-text">
+              <span class="score-ring-num" id="scoreNumText">0</span>
+              <span class="score-ring-label">分 / 100</span>
+            </div>
+          </div>
+          <div class="result-summary">
+            <h2>
+              <span class="grade-stamp" id="gradeStamp">優</span>
+              <span id="resultHeadline">测验完成！</span>
+            </h2>
+            <p class="comment" id="resultComment"></p>
+            <div class="result-stats-row">
+              <span class="stat-pill good" id="statCorrect">答对 0</span>
+              <span class="stat-pill amber" id="statSlow" style="display:none;">卡顿 0</span>
+              <span class="stat-pill bad" id="statWrong">错误 0</span>
+              <span class="stat-pill" id="statSpeed">均速 0s/题</span>
+            </div>
+            <div class="unlock-banner" id="unlockBanner"></div>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-vermilion" id="retryWrongBtn" style="display:none;">错题重练</button>
+          <button class="btn btn-primary" id="nextBatchBtn">再来一批</button>
+        </div>
+      </div>
+
+      <!-- Quiz Cards -->
+      <div class="quiz-grid" id="quizGrid"></div>
+
+      <!-- Minimal Action Footer -->
+      <div class="quiz-footer">
+        <div class="footer-hints">
+          <span><kbd>Enter</kbd> 下一题</span>
+          <span><kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> 提交</span>
+          <span id="inputHintText">使用日文输入法或右下角「悬浮键盘」作答</span>
+        </div>
+        <div class="footer-buttons">
+          <button class="btn btn-ghost" id="clearInputsBtn" type="button">重填</button>
+          <button class="btn btn-vermilion" id="submitQuizBtn" type="button">提交评分</button>
+        </div>
+      </div>
+
+      <!-- Floating Draggable Kana Keypad -->
+      <div class="kana-pad-panel" id="kanaPadPanel">
+        <div class="kana-pad-head" id="kanaPadDragHandle" title="按住此处可拖动悬浮键盘">
+          <div class="kana-pad-active">
+            <span class="pad-drag-grip" aria-hidden="true">⋮⋮</span>
+            <span class="pad-current-pill" id="padCurrentPill">#01 · <span class="pad-prompt-val">a</span></span>
+            <button class="btn btn-ghost btn-sm" id="padPlayBtn" type="button" title="重播真人读音" style="display:none;">🔊</button>
+            <button class="btn btn-ghost btn-sm" id="padPrevBtn" type="button" title="上一题">←</button>
+            <button class="btn btn-ghost btn-sm" id="padNextBtn" type="button" title="下一题">→</button>
+            <button class="btn btn-ghost btn-sm" id="padClearBtn" type="button" title="清空当前输入框">退格</button>
+          </div>
+          <div class="kana-pad-controls">
+            <div class="pad-mode-seg" id="padModeSeg">
+              <button class="pad-mode-btn active" data-padmode="grouped" type="button">按行整齐</button>
+              <button class="pad-mode-btn" data-padmode="compact" type="button">精简候选</button>
+              <button class="pad-mode-btn" data-padmode="shuffled" type="button">随机打乱</button>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="shufflePadBtn" type="button" style="display:none;">打乱</button>
+            <button class="btn btn-ghost btn-sm" id="resetPadPosBtn" type="button" style="display:none;">归位</button>
+            <button class="btn btn-ghost btn-sm" id="closePadBtn" type="button">收起</button>
+          </div>
+        </div>
+        <div id="kanaPadKeys"></div>
+      </div>
+
+      <button class="pad-fab" id="padFabBtn" type="button" title="打开悬浮假名键盘">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+        悬浮键盘
+      </button>
+    </section>
+
+    <!-- VIEW 2: REFERENCE CHART -->
+    <section id="view-chart" class="view-section">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>五十音图 · 真人读音与字源</h2>
+            <p>点击任意卡片播放真人日语录音；悬停左上角「✎」可打开手写描红画板；右上圆点表示你的 FSRS 掌握度</p>
+          </div>
+          <div class="segmented" id="chartDisplaySeg">
+            <button class="seg-btn active" data-chart="both">平+片对照</button>
+            <button class="seg-btn" data-chart="hira">仅平假名</button>
+            <button class="seg-btn" data-chart="kata">仅片假名</button>
+          </div>
+        </div>
+
+        <div class="chart-section-title">清音（46音）</div>
+        <div class="gojuon-table" id="seionChart"></div>
+
+        <div class="chart-section-title">浊音・半浊音（25音）</div>
+        <div class="gojuon-table" id="dakuonChart"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: STATS & GROWTH PROFILE -->
+    <section id="view-stats" class="view-section">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2 id="statsUserTitle">成长档案与记忆状态</h2>
+            <p>基于 FSRS 遗忘曲线（可提取率 R、记忆稳定性 S）与反应时流利度实时追踪</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-vermilion btn-sm" id="practiceDueBtn" type="button">立即复习到期/薄弱音</button>
+            <button class="btn btn-ghost btn-sm" id="resetStatsBtn" type="button">重置当前档案</button>
+          </div>
+        </div>
+
+        <div class="stats-overview" id="statsOverview"></div>
+
+        <div class="chart-section-title">优先复习队列（按 FSRS 遗忘紧迫度排序）</div>
+        <div id="weakKanaContainer"></div>
+
+        <div class="chart-section-title" style="margin-top: 22px;">个人高频混淆对（自动纳入「易混辨析」）</div>
+        <div id="confusionContainer"></div>
+
+        <div class="chart-section-title" style="margin-top: 22px;">最近测验轨迹</div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- SETTINGS MODAL (Dedicated Settings Menu) -->
+  <div class="modal-backdrop" id="settingsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="settingsModalTitle">学习设置</h3>
+        <button class="btn btn-ghost btn-sm" id="closeSettingsBtn" type="button">完成</button>
+      </div>
+
+      <!-- 1. Curriculum & Range -->
+      <div class="setting-block">
+        <div class="setting-block-title">1. 学习路线与假名范围</div>
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <strong>科学渐进闯关（推荐默认）</strong>
+            <span id="progressiveDesc">从 あ・か 行起步，当前阶段正确率 ≥ 85% 自动解锁下一行</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optProgressive" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div id="progressiveControls" style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span id="stageDetailText" style="font-size:12.5px; font-weight:600; color:var(--indigo);">当前已解锁：2 / 15 行</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="unlockNextRowBtn" type="button">解锁下一行</button>
+            <button class="btn btn-ghost btn-sm" id="unlockAllSeionBtn" type="button">解锁全清音(46)</button>
+            <button class="btn btn-ghost btn-sm" id="unlockAll71Btn" type="button">全部解锁(71)</button>
+          </div>
+        </div>
+
+        <div id="manualRowControls" style="display:none; margin-top:10px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn btn-ghost btn-sm" id="selectSeionOnlyBtn" type="button">全选清音 (46)</button>
+            <button class="btn btn-ghost btn-sm" id="selectAllRowsBtn" type="button">清音 + 浊音 (71)</button>
+          </div>
+          <div class="row-chips-wrap" id="settingsRowChips"></div>
+        </div>
+      </div>
+
+      <!-- 2. Memory Science Engine -->
+      <div class="setting-block">
+        <div class="setting-block-title">2. 记忆科学算法</div>
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <strong>FSRS 遗忘曲线 + 错题加权</strong>
+            <span>优先安排快遗忘（R &lt; 90%）和答错过的假名高频复现</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optFsrs" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <strong>反应时流利度判定</strong>
+            <span>看字读音 &gt;7秒、找字写假名 &gt;12秒才判偏慢（已给足键盘找字时间）</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optFluency" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <strong>形近易混字形自动交错</strong>
+            <span>抽到易混假名（如 シ、ぬ）时自动提高其易混搭档（ツ、め）同批概率</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optInterleave" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <strong>答错后展示汉字字源助记</strong>
+            <span>遵循“先提取后提示”，仅在评分解析中显示字源（如 あ ← 安）</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optShowOrigin" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. Batch & Audio -->
+      <div class="setting-block">
+        <div class="setting-block-title">3. 题量、播音与键盘</div>
+        <div class="setting-row" style="flex-direction:column; align-items:flex-start;">
+          <div class="setting-row-info">
+            <strong>每批题量（研究推荐 10 题短时高频）</strong>
+          </div>
+          <div class="pill-row" id="countPills" style="margin-top:6px;">
+            <button class="pill-btn" data-count="5" type="button">5</button>
+            <button class="pill-btn active" data-count="10" type="button">10</button>
+            <button class="pill-btn" data-count="15" type="button">15</button>
+            <button class="pill-btn" data-count="20" type="button">20</button>
+            <button class="pill-btn" data-count="999" type="button">全部</button>
+            <label class="custom-count-wrap">
+              <span>自定</span>
+              <input type="number" id="customCountInput" min="1" max="71" value="10" />
+            </label>
+          </div>
+          <div id="batchCapHint" style="font-size:12px; color:var(--amber); margin-top:6px; display:none;"></div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <strong>听音默写自动播音</strong>
+            <span>切到下一题时自动播放真人日语录音</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optAutoAudio" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <strong>真人日语音源（无机器合成）</strong>
+            <span>单音：国际交流基金 Marugoto 真人录音 · 真词：Tofugu / WaniKani（CC BY-SA 4.0）</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="testHumanAudioBtn" type="button">🔊 试听真人音</button>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm" id="resetDefaultsBtn" type="button">恢复研究默认</button>
+        <button class="btn btn-primary btn-sm" id="applySettingsBtn" type="button">应用并开始新一批</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER MANAGEMENT MODAL -->
+  <div class="modal-backdrop" id="userModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="userModalTitle">学员账号管理</h3>
+        <button class="btn btn-ghost btn-sm" id="closeUserModalBtn" type="button">关闭</button>
+      </div>
+
+      <div class="register-box">
+        <label for="newUserNameInput">注册新学员（独立保存 FSRS 曲线、闯关进度与混淆记录）</label>
+        <div class="register-row">
+          <input type="text" id="newUserNameInput" class="text-input" maxlength="16" placeholder="输入昵称，如：小明、Sakura" />
+          <button class="btn btn-primary btn-sm" id="registerUserBtn" type="button">注册并切换</button>
+        </div>
+        <div class="avatar-picker" id="avatarPicker"></div>
+      </div>
+
+      <div style="font-size:12px; font-weight:700; color:var(--ink-muted); margin-bottom:8px;">已注册学员（点击切换）</div>
+      <div class="user-list" id="userListContainer"></div>
+
+      <div class="modal-foot">
+        <span style="font-size:12px; color:var(--ink-muted);">档案保存在本机浏览器</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-ghost btn-sm" id="exportDataBtn" type="button">导出备份</button>
+          <button class="btn btn-ghost btn-sm" id="importDataBtn" type="button">导入备份</button>
+          <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HANDWRITING TRACE MODAL -->
+  <div class="modal-backdrop" id="traceModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="traceModalTitle">
+    <div class="modal-card" style="max-width: 390px;">
+      <div class="modal-head">
+        <h3 id="traceModalTitle">手写描红</h3>
+        <button class="btn btn-ghost btn-sm" id="closeTraceBtn" type="button">关闭</button>
+      </div>
+      <div class="trace-stage">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <span class="meta-tag indigo" id="traceOriginBadge">字源：あ ← 安</span>
+          <button class="btn btn-ghost btn-sm" id="traceAudioBtn" type="button">🔊 听真人发音</button>
+          <button class="btn btn-ghost btn-sm" id="traceSwitchScriptBtn" type="button">切换片假名</button>
+        </div>
+        <div class="trace-canvas-wrap">
+          <div class="trace-grid-bg"></div>
+          <div class="trace-watermark" id="traceWatermark">あ</div>
+          <canvas id="traceCanvas" width="520" height="520"></canvas>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-ghost btn-sm" id="traceClearBtn" type="button">清空重画</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // ============================
+      // 1. Complete Gojuon Dataset + Kanji Origins + Confusables + Real Words
+      // ============================
+      const GOJUON = [
+        // Seion (46)
+        { id: 'a',   row: 'あ行', col: 0, type: 'seion', hira: 'あ', kata: 'ア', romaji: 'a',   accept: ['a'],          hOrigin: '安', kOrigin: '阿' },
+        { id: 'i',   row: 'あ行', col: 1, type: 'seion', hira: 'い', kata: 'イ', romaji: 'i',   accept: ['i'],          hOrigin: '以', kOrigin: '伊' },
+        { id: 'u',   row: 'あ行', col: 2, type: 'seion', hira: 'う', kata: 'ウ', romaji: 'u',   accept: ['u'],          hOrigin: '宇', kOrigin: '宇' },
+        { id: 'e',   row: 'あ行', col: 3, type: 'seion', hira: 'え', kata: 'エ', romaji: 'e',   accept: ['e'],          hOrigin: '衣', kOrigin: '江' },
+        { id: 'o',   row: 'あ行', col: 4, type: 'seion', hira: 'お', kata: 'オ', romaji: 'o',   accept: ['o'],          hOrigin: '於', kOrigin: '於' },
+
+        { id: 'ka',  row: 'か行', col: 0, type: 'seion', hira: 'か', kata: 'カ', romaji: 'ka',  accept: ['ka'],         hOrigin: '加', kOrigin: '加' },
+        { id: 'ki',  row: 'か行', col: 1, type: 'seion', hira: 'き', kata: 'キ', romaji: 'ki',  accept: ['ki'],         hOrigin: '幾', kOrigin: '幾' },
+        { id: 'ku',  row: 'か行', col: 2, type: 'seion', hira: 'く', kata: 'ク', romaji: 'ku',  accept: ['ku'],         hOrigin: '久', kOrigin: '久' },
+        { id: 'ke',  row: 'か行', col: 3, type: 'seion', hira: 'け', kata: 'ケ', romaji: 'ke',  accept: ['ke'],         hOrigin: '計', kOrigin: '介' },
+        { id: 'ko',  row: 'か行', col: 4, type: 'seion', hira: 'こ', kata: 'コ', romaji: 'ko',  accept: ['ko'],         hOrigin: '己', kOrigin: '己' },
+
+        { id: 'sa',  row: 'さ行', col: 0, type: 'seion', hira: 'さ', kata: 'サ', romaji: 'sa',  accept: ['sa'],         hOrigin: '左', kOrigin: '散' },
+        { id: 'shi', row: 'さ行', col: 1, type: 'seion', hira: 'し', kata: 'シ', romaji: 'shi', accept: ['shi', 'si'],  hOrigin: '之', kOrigin: '之' },
+        { id: 'su',  row: 'さ行', col: 2, type: 'seion', hira: 'す', kata: 'ス', romaji: 'su',  accept: ['su'],         hOrigin: '寸', kOrigin: '須' },
+        { id: 'se',  row: 'さ行', col: 3, type: 'seion', hira: 'せ', kata: 'セ', romaji: 'se',  accept: ['se'],         hOrigin: '世', kOrigin: '世' },
+        { id: 'so',  row: 'さ行', col: 4, type: 'seion', hira: 'そ', kata: 'ソ', romaji: 'so',  accept: ['so'],         hOrigin: '曽', kOrigin: '曽' },
+
+        { id: 'ta',  row: 'た行', col: 0, type: 'seion', hira: 'た', kata: 'タ', romaji: 'ta',  accept: ['ta'],         hOrigin: '太', kOrigin: '多' },
+        { id: 'chi', row: 'た行', col: 1, type: 'seion', hira: 'ち', kata: 'チ', romaji: 'chi', accept: ['chi', 'ti'],  hOrigin: '知', kOrigin: '千' },
+        { id: 'tsu', row: 'た行', col: 2, type: 'seion', hira: 'つ', kata: 'ツ', romaji: 'tsu', accept: ['tsu', 'tu'],  hOrigin: '川', kOrigin: '川' },
+        { id: 'te',  row: 'た行', col: 3, type: 'seion', hira: 'て', kata: 'テ', romaji: 'te',  accept: ['te'],         hOrigin: '天', kOrigin: '天' },
+        { id: 'to',  row: 'た行', col: 4, type: 'seion', hira: 'と', kata: 'ト', romaji: 'to',  accept: ['to'],         hOrigin: '止', kOrigin: '止' },
+
+        { id: 'na',  row: 'な行', col: 0, type: 'seion', hira: 'な', kata: 'ナ', romaji: 'na',  accept: ['na'],         hOrigin: '奈', kOrigin: '奈' },
+        { id: 'ni',  row: 'な行', col: 1, type: 'seion', hira: 'に', kata: 'ニ', romaji: 'ni',  accept: ['ni'],         hOrigin: '仁', kOrigin: '二' },
+        { id: 'nu',  row: 'な行', col: 2, type: 'seion', hira: 'ぬ', kata: 'ヌ', romaji: 'nu',  accept: ['nu'],         hOrigin: '奴', kOrigin: '奴' },
+        { id: 'ne',  row: 'な行', col: 3, type: 'seion', hira: 'ね', kata: 'ネ', romaji: 'ne',  accept: ['ne'],         hOrigin: '祢', kOrigin: '祢' },
+        { id: 'no',  row: 'な行', col: 4, type: 'seion', hira: 'の', kata: 'ノ', romaji: 'no',  accept: ['no'],         hOrigin: '乃', kOrigin: '乃' },
+
+        { id: 'ha',  row: 'は行', col: 0, type: 'seion', hira: 'は', kata: 'ハ', romaji: 'ha',  accept: ['ha'],         hOrigin: '波', kOrigin: '八' },
+        { id: 'hi',  row: 'は行', col: 1, type: 'seion', hira: 'ひ', kata: 'ヒ', romaji: 'hi',  accept: ['hi'],         hOrigin: '比', kOrigin: '比' },
+        { id: 'fu',  row: 'は行', col: 2, type: 'seion', hira: 'ふ', kata: 'フ', romaji: 'fu',  accept: ['fu', 'hu'],   hOrigin: '不', kOrigin: '不' },
+        { id: 'he',  row: 'は行', col: 3, type: 'seion', hira: 'へ', kata: 'ヘ', romaji: 'he',  accept: ['he'],         hOrigin: '部', kOrigin: '部' },
+        { id: 'ho',  row: 'は行', col: 4, type: 'seion', hira: 'ほ', kata: 'ホ', romaji: 'ho',  accept: ['ho'],         hOrigin: '保', kOrigin: '保' },
+
+        { id: 'ma',  row: 'ま行', col: 0, type: 'seion', hira: 'ま', kata: 'マ', romaji: 'ma',  accept: ['ma'],         hOrigin: '末', kOrigin: '末' },
+        { id: 'mi',  row: 'ま行', col: 1, type: 'seion', hira: 'み', kata: 'ミ', romaji: 'mi',  accept: ['mi'],         hOrigin: '美', kOrigin: '三' },
+        { id: 'mu',  row: 'ま行', col: 2, type: 'seion', hira: 'む', kata: 'ム', romaji: 'mu',  accept: ['mu'],         hOrigin: '武', kOrigin: '牟' },
+        { id: 'me',  row: 'ま行', col: 3, type: 'seion', hira: 'め', kata: 'メ', romaji: 'me',  accept: ['me'],         hOrigin: '女', kOrigin: '女' },
+        { id: 'mo',  row: 'ま行', col: 4, type: 'seion', hira: 'も', kata: 'モ', romaji: 'mo',  accept: ['mo'],         hOrigin: '毛', kOrigin: '毛' },
+
+        { id: 'ya',  row: 'や行', col: 0, type: 'seion', hira: 'や', kata: 'ヤ', romaji: 'ya',  accept: ['ya'],         hOrigin: '也', kOrigin: '也' },
+        { id: 'yu',  row: 'や行', col: 2, type: 'seion', hira: 'ゆ', kata: 'ユ', romaji: 'yu',  accept: ['yu'],         hOrigin: '由', kOrigin: '由' },
+        { id: 'yo',  row: 'や行', col: 4, type: 'seion', hira: 'よ', kata: 'ヨ', romaji: 'yo',  accept: ['yo'],         hOrigin: '与', kOrigin: '與' },
+
+        { id: 'ra',  row: 'ら行', col: 0, type: 'seion', hira: 'ら', kata: 'ラ', romaji: 'ra',  accept: ['ra'],         hOrigin: '良', kOrigin: '良' },
+        { id: 'ri',  row: 'ら行', col: 1, type: 'seion', hira: 'り', kata: 'リ', romaji: 'ri',  accept: ['ri'],         hOrigin: '利', kOrigin: '利' },
+        { id: 'ru',  row: 'ら行', col: 2, type: 'seion', hira: 'る', kata: 'ル', romaji: 'ru',  accept: ['ru'],         hOrigin: '留', kOrigin: '流' },
+        { id: 're',  row: 'ら行', col: 3, type: 'seion', hira: 'れ', kata: 'レ', romaji: 're',  accept: ['re'],         hOrigin: '礼', kOrigin: '礼' },
+        { id: 'ro',  row: 'ら行', col: 4, type: 'seion', hira: 'ろ', kata: 'ロ', romaji: 'ro',  accept: ['ro'],         hOrigin: '呂', kOrigin: '呂' },
+
+        { id: 'wa',  row: 'わ行', col: 0, type: 'seion', hira: 'わ', kata: 'ワ', romaji: 'wa',  accept: ['wa'],         hOrigin: '和', kOrigin: '和' },
+        { id: 'wo',  row: 'わ行', col: 4, type: 'seion', hira: 'を', kata: 'ヲ', romaji: 'wo',  accept: ['wo', 'o'],    hOrigin: '遠', kOrigin: '乎', promptNote: '助词 wo' },
+        { id: 'n',   row: 'わ行', col: 2, type: 'seion', hira: 'ん', kata: 'ン', romaji: 'n',   accept: ['n', 'nn', "n'"], hOrigin: '无', kOrigin: '尓', promptNote: '拨音' },
+
+        // Dakuon & Handakuon (25)
+        { id: 'ga',  row: 'が行', col: 0, type: 'dakuon', hira: 'が', kata: 'ガ', romaji: 'ga',  accept: ['ga'],             hOrigin: '加゛', kOrigin: '加゛' },
+        { id: 'gi',  row: 'が行', col: 1, type: 'dakuon', hira: 'ぎ', kata: 'ギ', romaji: 'gi',  accept: ['gi'],             hOrigin: '幾゛', kOrigin: '幾゛' },
+        { id: 'gu',  row: 'が行', col: 2, type: 'dakuon', hira: 'ぐ', kata: 'グ', romaji: 'gu',  accept: ['gu'],             hOrigin: '久゛', kOrigin: '久゛' },
+        { id: 'ge',  row: 'が行', col: 3, type: 'dakuon', hira: 'げ', kata: 'ゲ', romaji: 'ge',  accept: ['ge'],             hOrigin: '計゛', kOrigin: '介゛' },
+        { id: 'go',  row: 'が行', col: 4, type: 'dakuon', hira: 'ご', kata: 'ゴ', romaji: 'go',  accept: ['go'],             hOrigin: '己゛', kOrigin: '己゛' },
+
+        { id: 'za',  row: 'ざ行', col: 0, type: 'dakuon', hira: 'ざ', kata: 'ザ', romaji: 'za',  accept: ['za'],             hOrigin: '左゛', kOrigin: '散゛' },
+        { id: 'ji',  row: 'ざ行', col: 1, type: 'dakuon', hira: 'じ', kata: 'ジ', romaji: 'ji',  accept: ['ji', 'zi'],       hOrigin: '之゛', kOrigin: '之゛', promptNote: 'ざ行 (zi)' },
+        { id: 'zu',  row: 'ざ行', col: 2, type: 'dakuon', hira: 'ず', kata: 'ズ', romaji: 'zu',  accept: ['zu'],             hOrigin: '寸゛', kOrigin: '須゛', promptNote: 'ざ行' },
+        { id: 'ze',  row: 'ざ行', col: 3, type: 'dakuon', hira: 'ぜ', kata: 'ゼ', romaji: 'ze',  accept: ['ze'],             hOrigin: '世゛', kOrigin: '世゛' },
+        { id: 'zo',  row: 'ざ行', col: 4, type: 'dakuon', hira: 'ぞ', kata: 'ゾ', romaji: 'zo',  accept: ['zo'],             hOrigin: '曽゛', kOrigin: '曽゛' },
+
+        { id: 'da',  row: 'だ行', col: 0, type: 'dakuon', hira: 'だ', kata: 'ダ', romaji: 'da',  accept: ['da'],             hOrigin: '太゛', kOrigin: '多゛' },
+        { id: 'di',  row: 'だ行', col: 1, type: 'dakuon', hira: 'ぢ', kata: 'ヂ', romaji: 'di',  accept: ['di', 'ji', 'zi'], hOrigin: '知゛', kOrigin: '千゛', promptNote: 'だ行 (ji)' },
+        { id: 'du',  row: 'だ行', col: 2, type: 'dakuon', hira: 'づ', kata: 'ヅ', romaji: 'du',  accept: ['du', 'zu', 'dzu'],hOrigin: '川゛', kOrigin: '川゛', promptNote: 'だ行 (zu)' },
+        { id: 'de',  row: 'だ行', col: 3, type: 'dakuon', hira: 'で', kata: 'デ', romaji: 'de',  accept: ['de'],             hOrigin: '天゛', kOrigin: '天゛' },
+        { id: 'do',  row: 'だ行', col: 4, type: 'dakuon', hira: 'ど', kata: 'ド', romaji: 'do',  accept: ['do'],             hOrigin: '止゛', kOrigin: '止゛' },
+
+        { id: 'ba',  row: 'ば行', col: 0, type: 'dakuon', hira: 'ば', kata: 'バ', romaji: 'ba',  accept: ['ba'],             hOrigin: '波゛', kOrigin: '八゛' },
+        { id: 'bi',  row: 'ば行', col: 1, type: 'dakuon', hira: 'び', kata: 'ビ', romaji: 'bi',  accept: ['bi'],             hOrigin: '比゛', kOrigin: '比゛' },
+        { id: 'bu',  row: 'ば行', col: 2, type: 'dakuon', hira: 'ぶ', kata: 'ブ', romaji: 'bu',  accept: ['bu'],             hOrigin: '不゛', kOrigin: '不゛' },
+        { id: 'be',  row: 'ば行', col: 3, type: 'dakuon', hira: 'べ', kata: 'ベ', romaji: 'be',  accept: ['be'],             hOrigin: '部゛', kOrigin: '部゛' },
+        { id: 'bo',  row: 'ば行', col: 4, type: 'dakuon', hira: 'ぼ', kata: 'ボ', romaji: 'bo',  accept: ['bo'],             hOrigin: '保゛', kOrigin: '保゛' },
+
+        { id: 'pa',  row: 'ぱ行', col: 0, type: 'dakuon', hira: 'ぱ', kata: 'パ', romaji: 'pa',  accept: ['pa'],             hOrigin: '波゜', kOrigin: '八゜' },
+        { id: 'pi',  row: 'ぱ行', col: 1, type: 'dakuon', hira: 'ぴ', kata: 'ピ', romaji: 'pi',  accept: ['pi'],             hOrigin: '比゜', kOrigin: '比゜' },
+        { id: 'pu',  row: 'ぱ行', col: 2, type: 'dakuon', hira: 'ぷ', kata: 'プ', romaji: 'pu',  accept: ['pu'],             hOrigin: '不゜', kOrigin: '不゜' },
+        { id: 'pe',  row: 'ぱ行', col: 3, type: 'dakuon', hira: 'ぺ', kata: 'ペ', romaji: 'pe',  accept: ['pe'],             hOrigin: '部゜', kOrigin: '部゜' },
+        { id: 'po',  row: 'ぱ行', col: 4, type: 'dakuon', hira: 'ぽ', kata: 'ポ', romaji: 'po',  accept: ['po'],             hOrigin: '保゜', kOrigin: '保゜' }
+      ];
+
+      // Visual confusable groups (research-backed interleaving sets)
+      const CONFUSABLES = {
+        hiragana: [
+          ['nu', 'me'], ['wa', 're', 'ne'], ['sa', 'ki'], ['ru', 'ro'],
+          ['a', 'o'], ['ha', 'ho', 'ma'], ['i', 'ri'], ['chi', 'ra'], ['u', 'tsu'], ['no', 'me', 'nu']
+        ],
+        katakana: [
+          ['shi', 'tsu'], ['so', 'n'], ['a', 'ma'], ['ku', 'ke', 'ta'],
+          ['ko', 'yu'], ['wa', 'u', 'fu'], ['no', 'me', 'na'], ['ri', 'ru', 're'], ['chi', 'te'], ['su', 'nu']
+        ]
+      };
+
+      // 61 Verified Real Japanese Words (with authentic human studio MP3 in ./gojuon-audio/words/)
+      const REAL_WORDS = [
+        { id: 'ai',      kanji: '愛',   hira: 'あい',   kata: 'アイ',   romaji: 'ai',      accept: ['ai'],      meaning: '爱',        rows: ['あ行'] },
+        { id: 'ie',      kanji: '家',   hira: 'いえ',   kata: 'イエ',   romaji: 'ie',      accept: ['ie'],      meaning: '家',        rows: ['あ行'] },
+        { id: 'ue',      kanji: '上',   hira: 'うえ',   kata: 'ウエ',   romaji: 'ue',      accept: ['ue'],      meaning: '上面',      rows: ['あ行'] },
+        { id: 'aka',     kanji: '赤',   hira: 'あか',   kata: 'アカ',   romaji: 'aka',     accept: ['aka'],     meaning: '红色',      rows: ['あ行','か行'] },
+        { id: 'aki',     kanji: '秋',   hira: 'あき',   kata: 'アキ',   romaji: 'aki',     accept: ['aki'],     meaning: '秋天',      rows: ['あ行','か行'] },
+        { id: 'eki',     kanji: '駅',   hira: 'えき',   kata: 'エキ',   romaji: 'eki',     accept: ['eki'],     meaning: '车站',      rows: ['あ行','か行'] },
+        { id: 'ike',     kanji: '池',   hira: 'いけ',   kata: 'イケ',   romaji: 'ike',     accept: ['ike'],     meaning: '池塘',      rows: ['あ行','か行'] },
+        { id: 'kao',     kanji: '顔',   hira: 'かお',   kata: 'カオ',   romaji: 'kao',     accept: ['kao'],     meaning: '脸',        rows: ['あ行','か行'] },
+        { id: 'koe',     kanji: '声',   hira: 'こえ',   kata: 'コエ',   romaji: 'koe',     accept: ['koe'],     meaning: '声音',      rows: ['あ行','か行'] },
+        { id: 'kiku',    kanji: '聞く', hira: 'きく',   kata: 'キク',   romaji: 'kiku',    accept: ['kiku'],    meaning: '听 / 菊花', rows: ['か行'] },
+        { id: 'asa',     kanji: '朝',   hira: 'あさ',   kata: 'アサ',   romaji: 'asa',     accept: ['asa'],     meaning: '早晨',      rows: ['あ行','さ行'] },
+        { id: 'ashi',    kanji: '足',   hira: 'あし',   kata: 'アシ',   romaji: 'ashi',    accept: ['ashi','asi'], meaning: '脚',     rows: ['あ行','さ行'] },
+        { id: 'ishi',    kanji: '石',   hira: 'いし',   kata: 'イシ',   romaji: 'ishi',    accept: ['ishi','isi'], meaning: '石头',   rows: ['あ行','さ行'] },
+        { id: 'ushi',    kanji: '牛',   hira: 'うし',   kata: 'ウシ',   romaji: 'ushi',    accept: ['ushi','usi'], meaning: '牛',     rows: ['あ行','さ行'] },
+        { id: 'kasa',    kanji: '傘',   hira: 'かさ',   kata: 'カサ',   romaji: 'kasa',    accept: ['kasa'],    meaning: '雨伞',      rows: ['か行','さ行'] },
+        { id: 'sushi',   kanji: '寿司', hira: 'すし',   kata: 'スシ',   romaji: 'sushi',   accept: ['sushi','susi'], meaning: '寿司', rows: ['さ行'] },
+        { id: 'seki',    kanji: '席',   hira: 'せき',   kata: 'セキ',   romaji: 'seki',    accept: ['seki'],    meaning: '座位',      rows: ['か行','さ行'] },
+        { id: 'uta',     kanji: '歌',   hira: 'うた',   kata: 'ウタ',   romaji: 'uta',     accept: ['uta'],     meaning: '歌曲',      rows: ['あ行','た行'] },
+        { id: 'oto',     kanji: '音',   hira: 'おと',   kata: 'オト',   romaji: 'oto',     accept: ['oto'],     meaning: '声音',      rows: ['あ行','た行'] },
+        { id: 'kuchi',   kanji: '口',   hira: 'くち',   kata: 'クチ',   romaji: 'kuchi',   accept: ['kuchi','kuti'], meaning: '嘴巴', rows: ['か行','た行'] },
+        { id: 'kutsu',   kanji: '靴',   hira: 'くつ',   kata: 'クツ',   romaji: 'kutsu',   accept: ['kutsu','kutu'], meaning: '鞋子', rows: ['か行','た行'] },
+        { id: 'tsuki',   kanji: '月',   hira: 'つき',   kata: 'ツキ',   romaji: 'tsuki',   accept: ['tsuki','tuki'], meaning: '月亮', rows: ['か行','た行'] },
+        { id: 'shita',   kanji: '下',   hira: 'した',   kata: 'シタ',   romaji: 'shita',   accept: ['shita','sita'], meaning: '下面', rows: ['さ行','た行'] },
+        { id: 'inu',     kanji: '犬',   hira: 'いぬ',   kata: 'イヌ',   romaji: 'inu',     accept: ['inu'],     meaning: '狗',        rows: ['あ行','な行'] },
+        { id: 'neko',    kanji: '猫',   hira: 'ねこ',   kata: 'ネコ',   romaji: 'neko',    accept: ['neko'],    meaning: '猫',        rows: ['か行','な行'] },
+        { id: 'natsu',   kanji: '夏',   hira: 'なつ',   kata: 'ナツ',   romaji: 'natsu',   accept: ['natsu','natu'], meaning: '夏天', rows: ['た行','な行'] },
+        { id: 'naka',    kanji: '中',   hira: 'なか',   kata: 'ナカ',   romaji: 'naka',    accept: ['naka'],    meaning: '里面',      rows: ['か行','な行'] },
+        { id: 'niku',    kanji: '肉',   hira: 'にく',   kata: 'ニク',   romaji: 'niku',    accept: ['niku'],    meaning: '肉',        rows: ['か行','な行'] },
+        { id: 'sakana',  kanji: '魚',   hira: 'さかな', kata: 'サカナ', romaji: 'sakana',  accept: ['sakana'],  meaning: '鱼',        rows: ['か行','さ行','な行'] },
+        { id: 'hana',    kanji: '花',   hira: 'はな',   kata: 'ハナ',   romaji: 'hana',    accept: ['hana'],    meaning: '花',        rows: ['な行','は行'] },
+        { id: 'hoshi',   kanji: '星',   hira: 'ほし',   kata: 'ホシ',   romaji: 'hoshi',   accept: ['hoshi','hosi'], meaning: '星星', rows: ['さ行','は行'] },
+        { id: 'hito',    kanji: '人',   hira: 'ひと',   kata: 'ヒト',   romaji: 'hito',    accept: ['hito'],    meaning: '人',        rows: ['た行','は行'] },
+        { id: 'fune',    kanji: '船',   hira: 'ふね',   kata: 'フネ',   romaji: 'fune',    accept: ['fune','hune'], meaning: '船',    rows: ['な行','は行'] },
+        { id: 'hako',    kanji: '箱',   hira: 'はこ',   kata: 'ハコ',   romaji: 'hako',    accept: ['hako'],    meaning: '箱子',      rows: ['か行','は行'] },
+        { id: 'ame',     kanji: '雨',   hira: 'あめ',   kata: 'アメ',   romaji: 'ame',     accept: ['ame'],     meaning: '雨',        rows: ['あ行','ま行'] },
+        { id: 'umi',     kanji: '海',   hira: 'うみ',   kata: 'ウミ',   romaji: 'umi',     accept: ['umi'],     meaning: '大海',      rows: ['あ行','ま行'] },
+        { id: 'kumo',    kanji: '雲',   hira: 'くも',   kata: 'クモ',   romaji: 'kumo',    accept: ['kumo'],    meaning: '云',        rows: ['か行','ま行'] },
+        { id: 'mimi',    kanji: '耳',   hira: 'みみ',   kata: 'ミミ',   romaji: 'mimi',    accept: ['mimi'],    meaning: '耳朵',      rows: ['ま行'] },
+        { id: 'machi',   kanji: '町',   hira: 'まち',   kata: 'マチ',   romaji: 'machi',   accept: ['machi','mati'], meaning: '城镇', rows: ['た行','ま行'] },
+        { id: 'kami',    kanji: '紙',   hira: 'かみ',   kata: 'カミ',   romaji: 'kami',    accept: ['kami'],    meaning: '纸',        rows: ['か行','ま行'] },
+        { id: 'yama',    kanji: '山',   hira: 'やま',   kata: 'ヤマ',   romaji: 'yama',    accept: ['yama'],    meaning: '山',        rows: ['ま行','や行'] },
+        { id: 'yuki',    kanji: '雪',   hira: 'ゆき',   kata: 'ユキ',   romaji: 'yuki',    accept: ['yuki'],    meaning: '雪',        rows: ['か行','や行'] },
+        { id: 'yume',    kanji: '夢',   hira: 'ゆめ',   kata: 'ユメ',   romaji: 'yume',    accept: ['yume'],    meaning: '梦',        rows: ['ま行','や行'] },
+        { id: 'heya',    kanji: '部屋', hira: 'へや',   kata: 'ヘヤ',   romaji: 'heya',    accept: ['heya'],    meaning: '房间',      rows: ['は行','や行'] },
+        { id: 'sora',    kanji: '空',   hira: 'そら',   kata: 'ソラ',   romaji: 'sora',    accept: ['sora'],    meaning: '天空',      rows: ['さ行','ら行'] },
+        { id: 'tori',    kanji: '鳥',   hira: 'とり',   kata: 'トリ',   romaji: 'tori',    accept: ['tori'],    meaning: '鸟',        rows: ['た行','ら行'] },
+        { id: 'haru',    kanji: '春',   hira: 'はる',   kata: 'ハル',   romaji: 'haru',    accept: ['haru'],    meaning: '春天',      rows: ['は行','ら行'] },
+        { id: 'yoru',    kanji: '夜',   hira: 'よる',   kata: 'ヨル',   romaji: 'yoru',    accept: ['yoru'],    meaning: '夜晚',      rows: ['や行','ら行'] },
+        { id: 'sakura',  kanji: '桜',   hira: 'さくら', kata: 'サクラ', romaji: 'sakura',  accept: ['sakura'],  meaning: '樱花',      rows: ['か行','さ行','ら行'] },
+        { id: 'kokoro',  kanji: '心',   hira: 'こころ', kata: 'ココロ', romaji: 'kokoro',  accept: ['kokoro'],  meaning: '心',        rows: ['か行','ら行'] },
+        { id: 'kawa',    kanji: '川',   hira: 'かわ',   kata: 'カワ',   romaji: 'kawa',    accept: ['kawa'],    meaning: '河流',      rows: ['か行','わ行'] },
+        { id: 'hon',     kanji: '本',   hira: 'ほん',   kata: 'ホン',   romaji: 'hon',     accept: ['hon'],     meaning: '书',        rows: ['は行','わ行'] },
+        { id: 'tenki',   kanji: '天気', hira: 'てんき', kata: 'テンキ', romaji: 'tenki',   accept: ['tenki'],   meaning: '天气',      rows: ['か行','た行','わ行'] },
+        { id: 'nihon',   kanji: '日本', hira: 'にほん', kata: 'ニホン', romaji: 'nihon',   accept: ['nihon'],   meaning: '日本',      rows: ['な行','は行','わ行'] },
+        { id: 'mizu',    kanji: '水',   hira: 'みず',   kata: 'ミズ',   romaji: 'mizu',    accept: ['mizu'],    meaning: '水',        rows: ['ま行','ざ行'] },
+        { id: 'kaze',    kanji: '風',   hira: 'かぜ',   kata: 'カゼ',   romaji: 'kaze',    accept: ['kaze'],    meaning: '风',        rows: ['か行','ざ行'] },
+        { id: 'mado',    kanji: '窓',   hira: 'まど',   kata: 'マド',   romaji: 'mado',    accept: ['mado'],    meaning: '窗户',      rows: ['ま行','だ行'] },
+        { id: 'tamago',  kanji: '卵',   hira: 'たまご', kata: 'タマゴ', romaji: 'tamago',  accept: ['tamago'],  meaning: '鸡蛋',      rows: ['た行','ま行','が行'] },
+        { id: 'kagi',    kanji: '鍵',   hira: 'かぎ',   kata: 'カギ',   romaji: 'kagi',    accept: ['kagi'],    meaning: '钥匙',      rows: ['か行','が行'] },
+        { id: 'enpitsu', kanji: '鉛筆', hira: 'えんぴつ',kata:'エンピツ',romaji:'enpitsu', accept: ['enpitsu','enpitu','empitsu'], meaning: '铅笔', rows: ['あ行','わ行','ぱ行','た行'] },
+        { id: 'kudamono',kanji: '果物', hira: 'くだもの',kata:'クダモノ',romaji:'kudamono',accept: ['kudamono'],meaning: '水果',      rows: ['か行','だ行','ま行','な行'] }
+      ];
+
+      const SEION_ROWS = ['あ行', 'か行', 'さ行', 'た行', 'な行', 'は行', 'ま行', 'や行', 'ら行', 'わ行'];
+      const DAKUON_ROWS = ['が行', 'ざ行', 'だ行', 'ば行', 'ぱ行'];
+      const ALL_ROWS = [...SEION_ROWS, ...DAKUON_ROWS];
+      const AVATAR_CHOICES = ['あ', '桜', '風', '月', '雪', '星', '猫', '剣'];
+      const STORAGE_KEY = 'gojuon_dojo_users_v3';
+      const PREV_STORAGE_KEYS = ['gojuon_dojo_users_v2', 'gojuon_dojo_state_v1'];
+
+      // ============================
+      // 2. Research-Backed Default Preferences & Multi-User Store
+      // ============================
+      function createDefaultPrefs(unlockedRows = 2) {
+        return {
+          progressive: true,          // Evidence-based row-by-row scaffolding (start with あ + か)
+          unlockedRowCount: unlockedRows, // 2..15
+          manualRows: [...SEION_ROWS],
+          fsrsEnabled: true,          // FSRS DSR + error weighting
+          fluencyEnabled: true,       // Response-time fluency (<1.5s Easy, >4s Hard)
+          interleaveConfusable: true, // Pair confusable shapes in same batch
+          showOrigin: true,           // Kanji origin hint shown after grading
+          autoAudio: true,            // Auto-play human audio in listening mode
+          batchCount: 10              // Research sweet-spot short batch
+        };
+      }
+
+      function createEmptyStats() {
+        return {
+          totalSessions: 0,
+          totalQuestions: 0,
+          totalCorrect: 0,
+          totalRtSum: 0,
+          totalRtCount: 0,
+          history: [],     // { ts, mode, total, correct, slow, score, avgRt, seconds }
+          kanaStats: {},   // { [id]: { seen, correct, wrong, streak, lastWrongAt, lastSeenAt } }
+          fsrs: {},        // { [`${id}:${skill}`]: { d, s, lastReview, reps, lapses, rtAvg } }
+          confusions: {}   // { [`${expectedId}->${typedId}`]: count }
+        };
+      }
+
+      function createDefaultUser(name = '默认学员', avatar = 'あ', unlockedRows = 2) {
+        const now = Date.now();
+        return {
+          id: 'u_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          avatar,
+          createdAt: now,
+          lastActiveAt: now,
+          prefs: createDefaultPrefs(unlockedRows),
+          stats: createEmptyStats()
+        };
+      }
+
+      function normalizePrefs(raw, hasHistory = false) {
+        const def = createDefaultPrefs(hasHistory ? 10 : 2);
+        if (!raw || typeof raw !== 'object') return def;
+        return {
+          progressive: typeof raw.progressive === 'boolean' ? raw.progressive : def.progressive,
+          unlockedRowCount: Math.max(2, Math.min(ALL_ROWS.length, Number(raw.unlockedRowCount) || def.unlockedRowCount)),
+          manualRows: Array.isArray(raw.manualRows) && raw.manualRows.length > 0 ? raw.manualRows : def.manualRows,
+          fsrsEnabled: typeof raw.fsrsEnabled === 'boolean' ? raw.fsrsEnabled : def.fsrsEnabled,
+          fluencyEnabled: typeof raw.fluencyEnabled === 'boolean' ? raw.fluencyEnabled : def.fluencyEnabled,
+          interleaveConfusable: typeof raw.interleaveConfusable === 'boolean' ? raw.interleaveConfusable : def.interleaveConfusable,
+          showOrigin: typeof raw.showOrigin === 'boolean' ? raw.showOrigin : def.showOrigin,
+          autoAudio: typeof raw.autoAudio === 'boolean' ? raw.autoAudio : def.autoAudio,
+          batchCount: Number(raw.batchCount) || def.batchCount
+        };
+      }
+
+      function normalizeStats(raw) {
+        const base = createEmptyStats();
+        if (!raw || typeof raw !== 'object') return base;
+        base.totalSessions = Number(raw.totalSessions) || 0;
+        base.totalQuestions = Number(raw.totalQuestions) || 0;
+        base.totalCorrect = Number(raw.totalCorrect) || 0;
+        base.totalRtSum = Number(raw.totalRtSum) || 0;
+        base.totalRtCount = Number(raw.totalRtCount) || 0;
+        base.history = Array.isArray(raw.history) ? raw.history : [];
+        base.kanaStats = raw.kanaStats && typeof raw.kanaStats === 'object' ? raw.kanaStats : {};
+        base.fsrs = raw.fsrs && typeof raw.fsrs === 'object' ? raw.fsrs : {};
+        base.confusions = raw.confusions && typeof raw.confusions === 'object' ? raw.confusions : {};
+        if (Object.keys(base.kanaStats).length === 0 && raw.mistakes && typeof raw.mistakes === 'object') {
+          Object.entries(raw.mistakes).forEach(([id, cnt]) => {
+            const wrong = Number(cnt) || 0;
+            if (wrong > 0) base.kanaStats[id] = { seen: wrong, correct: 0, wrong, streak: 0, lastWrongAt: Date.now(), lastSeenAt: Date.now() };
+          });
+        }
+        return base;
+      }
+
+      function loadUserStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.users) && parsed.users.length > 0) {
+              parsed.users.forEach((u) => {
+                u.stats = normalizeStats(u.stats);
+                u.prefs = normalizePrefs(u.prefs, u.stats.totalSessions > 0);
+              });
+              const valid = parsed.users.some((u) => u.id === parsed.activeUserId);
+              return { activeUserId: valid ? parsed.activeUserId : parsed.users[0].id, users: parsed.users };
+            }
+          }
+        } catch (_) {}
+
+        // Migrate from v2 or v1 smoothly
+        for (const oldKey of PREV_STORAGE_KEYS) {
+          try {
+            const raw = localStorage.getItem(oldKey);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.users) && parsed.users.length > 0) {
+              parsed.users.forEach((u) => {
+                u.stats = normalizeStats(u.stats);
+                u.prefs = normalizePrefs(u.prefs, u.stats.totalSessions > 0);
+              });
+              return { activeUserId: parsed.activeUserId || parsed.users[0].id, users: parsed.users };
+            }
+            const u = createDefaultUser('默认学员', 'あ', 10);
+            u.stats = normalizeStats(parsed);
+            return { activeUserId: u.id, users: [u] };
+          } catch (_) {}
+        }
+
+        const fresh = createDefaultUser('默认学员', 'あ', 2);
+        return { activeUserId: fresh.id, users: [fresh] };
+      }
+
+      const userStore = loadUserStore();
+
+      function getCurrentUser() {
+        let u = userStore.users.find((x) => x.id === userStore.activeUserId);
+        if (!u) { u = userStore.users[0]; userStore.activeUserId = u.id; }
+        return u;
+      }
+
+      function getPrefs() { return getCurrentUser().prefs; }
+
+      function saveUserStore() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userStore)); } catch (_) {}
+      }
+
+      // ============================
+      // 3. Authentic Human Japanese Audio Player (NO robotic TTS!)
+      // ============================
+      const audioCache = new Map();
+      let activeAudioEl = null;
+
+      function playHumanAudio(type, id, btnEl = null) {
+        const localSrc = type === 'word'
+          ? `./gojuon-audio/words/${id}.mp3`
+          : `./gojuon-audio/${id}.mp3`;
+        const fallbackSrc = type === 'word'
+          ? null
+          : `https://a1.marugotoweb.jp/en/assets/sounds/common/${id}.mp3`;
+
+        if (activeAudioEl) {
+          try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (_) {}
+        }
+        document.querySelectorAll('.playing').forEach((el) => el.classList.remove('playing'));
+
+        const playUrl = (url, allowFallback) => {
+          let audio = audioCache.get(url);
+          if (!audio) {
+            audio = new Audio(url);
+            audio.preload = 'auto';
+            audioCache.set(url, audio);
+          }
+          activeAudioEl = audio;
+          audio.currentTime = 0;
+          if (btnEl) btnEl.classList.add('playing');
+          audio.onended = () => { if (btnEl) btnEl.classList.remove('playing'); };
+          audio.onerror = () => {
+            if (btnEl) btnEl.classList.remove('playing');
+            if (allowFallback && fallbackSrc) {
+              playUrl(fallbackSrc, false);
+            } else {
+              showToast('未找到本地真人音频文件夹 gojuon-audio/');
+            }
+          };
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              if (btnEl) btnEl.classList.remove('playing');
+              if (allowFallback && fallbackSrc) playUrl(fallbackSrc, false);
+            });
+          }
+        };
+
+        playUrl(localSrc, true);
+      }
+
+      // ============================
+      // 4. FSRS (DSR) Memory Scheduler & Fluency Engine
+      // ============================
+      function getSkillKey(kanaId, skill) {
+        return `${kanaId}:${skill}`;
+      }
+
+      function computeRetrievability(card, now = Date.now()) {
+        if (!card || !card.lastReview || !card.s) return 0;
+        const elapsedDays = Math.max(0, (now - card.lastReview) / 86400000);
+        return 1 / (1 + elapsedDays / (9 * card.s));
+      }
+
+      function updateFsrsCard(kanaId, skill, grade, rtSec) {
+        const stats = getCurrentUser().stats;
+        const key = getSkillKey(kanaId, skill);
+        const now = Date.now();
+        let c = stats.fsrs[key];
+
+        if (!c || !c.reps) {
+          const sInit = { 1: 0.15, 2: 0.5, 3: 1.2, 4: 3.0 }[grade] || 1.0;
+          const dInit = { 1: 7.4, 2: 6.0, 3: 4.8, 4: 3.2 }[grade] || 5.0;
+          c = {
+            d: dInit,
+            s: sInit,
+            lastReview: now,
+            reps: 1,
+            lapses: grade === 1 ? 1 : 0,
+            rtAvg: rtSec || 0
+          };
+        } else {
+          const R = computeRetrievability(c, now);
+          c.reps += 1;
+          c.rtAvg = c.rtAvg ? Number((c.rtAvg * 0.7 + rtSec * 0.3).toFixed(2)) : rtSec;
+          // Mean-reverting difficulty update
+          const nextD = c.d - 0.65 * (grade - 3);
+          c.d = Number(Math.max(1, Math.min(10, 0.9 * nextD + 0.1 * 5.0)).toFixed(2));
+
+          if (grade === 1) {
+            c.lapses = (c.lapses || 0) + 1;
+            c.s = Number(Math.max(0.1, 0.35 * Math.pow(c.s, 0.45)).toFixed(3));
+          } else {
+            const sInc = 1 + Math.exp(0.75) * (11 - c.d) * Math.pow(c.s, -0.18) * (Math.exp(1.1 * (1 - R)) - 1 + 0.35);
+            const mod = grade === 2 ? 0.65 : grade === 4 ? 1.35 : 1.0;
+            c.s = Number(Math.min(365, Math.max(c.s * 1.05, c.s * sInc * mod)).toFixed(3));
+          }
+          c.lastReview = now;
+        }
+        stats.fsrs[key] = c;
+      }
+
+      function getActiveSkill() {
+        if (state.drill === 'audio2kana') return 'audio';
+        return state.script === 'katakana' ? 'kata' : 'hira';
+      }
+
+      function getKanaWeight(kanaId, skill = getActiveSkill()) {
+        const stats = getCurrentUser().stats;
+        const ks = stats.kanaStats[kanaId];
+        const fc = stats.fsrs[getSkillKey(kanaId, skill)];
+
+        let weight = 1.0;
+        if (!ks || !ks.seen) {
+          weight = 1.35; // gentle priority for unseen items
+        } else {
+          const wrong = ks.wrong || 0;
+          const correct = ks.correct || 0;
+          const streak = ks.streak || 0;
+          if (wrong === 0 && streak >= 3) {
+            weight = 0.6;
+          } else if (wrong > 0) {
+            const errRate = wrong / Math.max(1, wrong + correct);
+            const netWrong = Math.max(0, wrong - streak * 0.6);
+            const recency = streak === 0 ? 2.6 : 0;
+            weight = 1 + netWrong * 2.5 + errRate * 3.2 + recency;
+          }
+        }
+
+        if (fc) {
+          const R = computeRetrievability(fc);
+          if (R < 0.9) {
+            weight += (0.9 - R) * 14 + 2.0; // Overdue FSRS boost
+          }
+          if (fc.rtAvg && fc.rtAvg > 9.0) {
+            weight += 1.5; // Hesitant / slow retrieval boost
+          }
+          if (fc.s >= 3.0 && R >= 0.94 && (ks ? ks.streak >= 2 : true)) {
+            weight *= 0.55; // Solidly memorized -> cool down
+          }
+        }
+        return Number(Math.max(0.35, weight).toFixed(2));
+      }
+
+      function getConfusablePartners(kanaId, script) {
+        const groups = CONFUSABLES[script] || CONFUSABLES.hiragana;
+        const partners = new Set();
+        groups.forEach((g) => {
+          if (g.includes(kanaId)) g.forEach((x) => { if (x !== kanaId) partners.add(x); });
+        });
+        // Also include user's personal confusion matrix
+        const conf = getCurrentUser().stats.confusions || {};
+        Object.keys(conf).forEach((pair) => {
+          const [a, b] = pair.split('->');
+          if (a === kanaId && b) partners.add(b);
+          if (b === kanaId && a) partners.add(a);
+        });
+        return Array.from(partners);
+      }
+
+      function pickWeightedWithInterleaving(pool, count, script, enableFsrs, enableInterleave) {
+        const remaining = pool.map((item) => ({
+          item,
+          weight: enableFsrs ? getKanaWeight(item.id) : 1.0
+        }));
+        const picked = [];
+        const n = Math.min(count, remaining.length);
+
+        for (let i = 0; i < n; i++) {
+          const totalW = remaining.reduce((sum, r) => sum + r.weight, 0);
+          let r = Math.random() * totalW;
+          let chosenIdx = remaining.length - 1;
+          for (let j = 0; j < remaining.length; j++) {
+            r -= remaining[j].weight;
+            if (r <= 0) { chosenIdx = j; break; }
+          }
+          const chosen = remaining[chosenIdx].item;
+          picked.push(chosen);
+          remaining.splice(chosenIdx, 1);
+
+          // Confusable interleaving boost: raise visual twin's chance to appear in same batch
+          if (enableInterleave && remaining.length > 0) {
+            const partners = getConfusablePartners(chosen.id, script);
+            if (partners.length > 0) {
+              remaining.forEach((entry) => {
+                if (partners.includes(entry.item.id)) {
+                  entry.weight = Math.max(entry.weight * 2.4, entry.weight + 4.0);
+                }
+              });
+            }
+          }
+        }
+        return shuffle(picked);
+      }
+
+      // ============================
+      // 5. App Runtime State
+      // ============================
+      const state = {
+        script: 'hiragana',       // 'hiragana' | 'katakana'
+        drill: 'romaji2kana',     // 'romaji2kana' | 'kana2romaji' | 'audio2kana' | 'confusable' | 'words'
+        questions: [],            // [{ kind:'kana'|'word', item, userInput, rtSec, focusStart, isCorrect, grade, note }]
+        graded: false,
+        activeIndex: 0,
+        timerStart: null,
+        timerSeconds: 0,
+        timerHandle: null,
+        chartDisplay: 'both',
+        padOpen: false,
+        padMode: 'grouped',
+        selectedAvatar: AVATAR_CHOICES[0],
+        traceItem: null,
+        traceScript: 'hiragana'
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const quizGrid = $('quizGrid');
+      const resultBanner = $('resultBanner');
+      const kanaPadPanel = $('kanaPadPanel');
+      const kanaPadKeys = $('kanaPadKeys');
+      const toastEl = $('toast');
+
+      function shuffle(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      }
+
+      function toHalfWidth(str) {
+        return str.replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+                  .replace(/\u3000/g, ' ');
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      function getActiveRows() {
+        const prefs = getPrefs();
+        if (prefs.progressive) {
+          return ALL_ROWS.slice(0, prefs.unlockedRowCount);
+        }
+        return prefs.manualRows.length > 0 ? prefs.manualRows : [...SEION_ROWS];
+      }
+
+      function getPool() {
+        const activeSet = new Set(getActiveRows());
+        return GOJUON.filter((item) => activeSet.has(item.row));
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timerStart = Date.now();
+        state.timerSeconds = 0;
+        $('timerDisplay').textContent = '00:00';
+        state.timerHandle = setInterval(() => {
+          state.timerSeconds = Math.floor((Date.now() - state.timerStart) / 1000);
+          $('timerDisplay').textContent = formatTime(state.timerSeconds);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; }
+      }
+
+      // ============================
+      // 6. Quiz Generation & Rendering
+      // ============================
+      function isKanaInputDrill() {
+        return state.drill === 'romaji2kana' || state.drill === 'audio2kana';
+      }
+
+      function syncModeUI() {
+        $('scriptSegment').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.script === state.script);
+        });
+        $('drillSegment').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.drill === state.drill);
+        });
+
+        const kanaInput = isKanaInputDrill();
+        if (!kanaInput) {
+          setPadOpen(false);
+        } else {
+          $('padFabBtn').classList.toggle('hidden', state.padOpen || !$('view-quiz').classList.contains('active'));
+        }
+
+        const hint = $('inputHintText');
+        const scriptLabel = state.script === 'hiragana' ? '平假名' : '片假名';
+        if (state.drill === 'romaji2kana') {
+          hint.textContent = `使用日文输入法填${scriptLabel}，或点右下角「悬浮键盘」`;
+        } else if (state.drill === 'audio2kana') {
+          hint.textContent = `听真人发音默写${scriptLabel}（按空格键重播当前题读音）`;
+        } else if (state.drill === 'confusable') {
+          hint.textContent = `专注辨析形近${scriptLabel}，输入对应罗马字读音`;
+        } else if (state.drill === 'words') {
+          hint.textContent = `读出真实日语词并输入完整罗马字（如 sakura、sushi）`;
+        } else {
+          hint.textContent = `直接用英文键盘输入罗马字读音（shi/si、tsu/tu 均认可）`;
+        }
+
+        // Update quiet stage summary tag
+        const prefs = getPrefs();
+        const rows = getActiveRows();
+        const pool = getPool();
+        if (prefs.progressive) {
+          const lastRow = rows[rows.length - 1];
+          $('stageSummaryTag').textContent = `渐进第 ${prefs.unlockedRowCount - 1} 关 · あ〜${lastRow} (${pool.length}音)`;
+        } else {
+          $('stageSummaryTag').textContent = `自由选行 · ${rows.length} 行 (${pool.length}音)`;
+        }
+      }
+
+      function getModeLabel() {
+        const sc = state.script === 'hiragana' ? '平假名' : '片假名';
+        const map = {
+          romaji2kana: `看音写字 (${sc})`,
+          kana2romaji: `看字读音 (${sc})`,
+          audio2kana:  `听音默写 (${sc})`,
+          confusable:  `易混辨析 (${sc})`,
+          words:       `真词实战 (${sc})`
+        };
+        return map[state.drill] || sc;
+      }
+
+      function startQuiz(customItems = null, customLabel = '') {
+        const prefs = getPrefs();
+        const activeRows = getActiveRows();
+        const activeRowSet = new Set(activeRows);
+        const pool = customItems || getPool();
+
+        if (pool.length === 0) {
+          showToast('当前题库为空，请在设置中勾选假名行');
+          return;
+        }
+
+        let questions = [];
+        let strategyText = '';
+
+        if (state.drill === 'words') {
+          let wordPool;
+          if (customItems) {
+            wordPool = customItems;
+          } else {
+            let matching = REAL_WORDS.filter((w) => w.rows.every((r) => activeRowSet.has(r)));
+            if (matching.length < 4) {
+              matching = REAL_WORDS.filter((w) => w.rows.every((r) => SEION_ROWS.includes(r)));
+            }
+            wordPool = matching;
+          }
+          const cnt = customItems ? wordPool.length : Math.min(prefs.batchCount, wordPool.length);
+          const pickedWords = shuffle(wordPool).slice(0, cnt);
+          questions = pickedWords.map((w) => ({
+            kind: 'word', item: w, userInput: '', rtSec: 0, focusStart: 0, isCorrect: null, grade: null, note: ''
+          }));
+          strategyText = customLabel || `真人真词实战 · ${questions.length} 词`;
+        } else if (state.drill === 'confusable' && !customItems) {
+          // Build high-density confusable pairs from active pool (or full Seion if stage is early)
+          const groups = CONFUSABLES[state.script] || CONFUSABLES.hiragana;
+          const confIds = new Set();
+          groups.forEach((g) => g.forEach((id) => confIds.add(id)));
+          // Add user's personal confusions
+          Object.keys(getCurrentUser().stats.confusions || {}).forEach((pair) => {
+            pair.split('->').forEach((id) => confIds.add(id));
+          });
+          let confPool = pool.filter((it) => confIds.has(it.id));
+          if (confPool.length < 6) {
+            confPool = GOJUON.filter((it) => it.type === 'seion' && confIds.has(it.id));
+          }
+          const cnt = Math.min(prefs.batchCount, confPool.length);
+          const picked = pickWeightedWithInterleaving(confPool, cnt, state.script, prefs.fsrsEnabled, true);
+          questions = picked.map((item) => ({
+            kind: 'kana', item, userInput: '', rtSec: 0, focusStart: 0, isCorrect: null, grade: null, note: ''
+          }));
+          strategyText = `形近易混交错 · ${questions.length} 题`;
+        } else {
+          const cnt = customItems ? customItems.length : Math.min(prefs.batchCount, pool.length);
+          let picked;
+          if (customItems) {
+            picked = shuffle(pool).slice(0, cnt);
+          } else {
+            picked = pickWeightedWithInterleaving(
+              pool, cnt, state.script, prefs.fsrsEnabled, prefs.interleaveConfusable
+            );
+          }
+          questions = picked.map((item) => ({
+            kind: 'kana', item, userInput: '', rtSec: 0, focusStart: 0, isCorrect: null, grade: null, note: ''
+          }));
+          const dueCount = picked.filter((it) => getKanaWeight(it.id) >= 2.2).length;
+          if (customLabel) {
+            strategyText = customLabel;
+          } else if (prefs.fsrsEnabled && dueCount > 0) {
+            strategyText = `FSRS 智能调度 · 含 ${dueCount} 道复习/薄弱音`;
+          } else if (prefs.fsrsEnabled) {
+            strategyText = `FSRS 智能调度 · ${questions.length} 题`;
+          } else {
+            strategyText = `均匀随机 · ${questions.length} 题`;
+          }
+        }
+
+        state.questions = questions;
+        state.graded = false;
+        state.activeIndex = 0;
+
+        resultBanner.classList.remove('show');
+        $('unlockBanner').classList.remove('show');
+        $('submitQuizBtn').disabled = false;
+        $('submitQuizBtn').textContent = '提交评分';
+        $('clearInputsBtn').textContent = '重填';
+        $('batchStrategyTag').textContent = strategyText;
+
+        syncModeUI();
+        renderQuizCards();
+        renderKanaPad();
+        updateProgress();
+        startTimer();
+
+        const firstInput = quizGrid.querySelector('.q-input');
+        if (firstInput) {
+          firstInput.focus({ preventScroll: true });
+          if (state.drill === 'audio2kana' && getPrefs().autoAudio && state.questions[0]) {
+            setTimeout(() => playHumanAudio('kana', state.questions[0].item.id), 180);
+          }
+        }
+      }
+
+      function renderQuizCards() {
+        quizGrid.innerHTML = '';
+        const kanaInput = isKanaInputDrill();
+        const isAudioMode = state.drill === 'audio2kana';
+        const isWordMode = state.drill === 'words';
+        const scriptName = state.script === 'hiragana' ? '平假名' : '片假名';
+
+        state.questions.forEach((q, idx) => {
+          const card = document.createElement('div');
+          card.className = 'q-card';
+          card.dataset.index = idx;
+
+          let promptHtml = '';
+          let subHint = '';
+          let placeholder = '';
+          let showTopSpeaker = false;
+
+          if (isAudioMode) {
+            promptHtml = `
+              <button type="button" class="audio-prompt-btn" data-audio-play="${idx}" title="播放真人日语发音">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </button>`;
+            subHint = q.item.promptNote ? `听音填${scriptName} · ${q.item.promptNote}` : `听真人发音填${scriptName}`;
+            placeholder = `填${scriptName}`;
+          } else if (isWordMode) {
+            const wordText = state.script === 'hiragana' ? q.item.hira : q.item.kata;
+            promptHtml = `<div class="q-prompt word-prompt">${wordText}</div>`;
+            subHint = `真实日语词 · ${scriptName}`;
+            placeholder = '输入罗马字';
+          } else if (state.drill === 'romaji2kana') {
+            promptHtml = `<div class="q-prompt romaji-prompt">${q.item.romaji}</div>`;
+            subHint = q.item.promptNote || `填${scriptName}`;
+            placeholder = `填${scriptName}`;
+            showTopSpeaker = true;
+          } else {
+            // kana2romaji or confusable
+            const ch = state.script === 'hiragana' ? q.item.hira : q.item.kata;
+            promptHtml = `<div class="q-prompt">${ch}</div>`;
+            subHint = state.drill === 'confusable' ? `易混${scriptName}` : scriptName;
+            placeholder = '输入罗马字';
+          }
+
+          card.innerHTML = `
+            <div class="q-card-top">
+              <span class="q-index">#${String(idx + 1).padStart(2, '0')}</span>
+              <div class="q-card-tools">
+                <button type="button" class="speak-mini" title="播放真人发音" style="${showTopSpeaker ? '' : 'visibility:hidden;'}" aria-label="真人发音">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  </svg>
+                </button>
+                <span class="status-dot" style="display:none;"></span>
+              </div>
+            </div>
+            ${promptHtml}
+            <div class="q-subhint">${subHint}</div>
+            <input
+              type="text"
+              class="q-input"
+              data-index="${idx}"
+              lang="${kanaInput ? 'ja' : 'en'}"
+              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              placeholder="${placeholder}"
+              value=""
+            />
+            <div class="q-feedback"></div>
+          `;
+
+          const input = card.querySelector('.q-input');
+          const topSpeak = card.querySelector('.speak-mini');
+          const bigAudioBtn = card.querySelector('.audio-prompt-btn');
+
+          const triggerCardAudio = (btnEl) => {
+            if (q.kind === 'word') playHumanAudio('word', q.item.id, btnEl);
+            else playHumanAudio('kana', q.item.id, btnEl);
+          };
+
+          topSpeak.addEventListener('click', () => triggerCardAudio(topSpeak));
+          if (bigAudioBtn) {
+            bigAudioBtn.addEventListener('click', () => {
+              triggerCardAudio(bigAudioBtn);
+              input.focus({ preventScroll: true });
+            });
+          }
+
+          // Response Time (Fluency) tracking
+          input.addEventListener('focus', () => {
+            state.activeIndex = idx;
+            quizGrid.querySelectorAll('.q-card.focused').forEach((c) => c.classList.remove('focused'));
+            card.classList.add('focused');
+            if (!state.graded && !q.focusStart) {
+              q.focusStart = performance.now();
+            }
+            updatePadActiveIndicator();
+          });
+
+          input.addEventListener('blur', () => {
+            if (!state.graded && q.focusStart && q.userInput.trim()) {
+              const dt = (performance.now() - q.focusStart) / 1000;
+              q.rtSec += Math.min(dt, 25);
+              q.focusStart = 0;
+            }
+          });
+
+          let isComposing = false;
+          input.addEventListener('compositionstart', () => { isComposing = true; });
+          input.addEventListener('compositionend', (e) => {
+            isComposing = false;
+            q.userInput = e.target.value;
+            updateProgress();
+            updatePadActiveIndicator();
+          });
+
+          input.addEventListener('input', (e) => {
+            if (state.graded) return;
+            q.userInput = e.target.value;
+            updateProgress();
+            updatePadActiveIndicator();
+          });
+
+          input.addEventListener('keydown', (e) => {
+            if (isAudioMode && e.code === 'Space' && !isComposing) {
+              e.preventDefault();
+              triggerCardAudio(bigAudioBtn);
+              return;
+            }
+            if (e.key === 'Enter' && !isComposing) {
+              if (e.metaKey || e.ctrlKey) {
+                e.preventDefault();
+                if (!state.graded) gradeQuiz();
+                return;
+              }
+              e.preventDefault();
+              focusNextInput(idx);
+            }
+          });
+
+          quizGrid.appendChild(card);
+        });
+      }
+
+      function focusCard(idx) {
+        const inputs = Array.from(quizGrid.querySelectorAll('.q-input'));
+        if (!inputs[idx]) return;
+        inputs[idx].focus({ preventScroll: true });
+        ensureCardVisibleAbovePad(inputs[idx]);
+        if (state.drill === 'audio2kana' && getPrefs().autoAudio && !state.graded) {
+          const btn = quizGrid.querySelector(`[data-audio-play="${idx}"]`);
+          playHumanAudio('kana', state.questions[idx].item.id, btn);
+        }
+      }
+
+      function focusNextInput(currentIdx) {
+        const inputs = Array.from(quizGrid.querySelectorAll('.q-input'));
+        if (currentIdx + 1 < inputs.length) {
+          focusCard(currentIdx + 1);
+        } else {
+          const firstEmpty = state.questions.findIndex((q) => !q.userInput.trim());
+          if (firstEmpty !== -1 && firstEmpty !== currentIdx) {
+            focusCard(firstEmpty);
+          } else if (!state.graded) {
+            gradeQuiz();
+          }
+        }
+      }
+
+      function updateProgress() {
+        const total = state.questions.length;
+        const filled = state.questions.filter((q) => q.userInput.trim().length > 0).length;
+        $('filledCountText').textContent = `${filled} / ${total}`;
+        $('miniProgressFill').style.width = `${total > 0 ? Math.round((filled / total) * 100) : 0}%`;
+      }
+
+      // ============================
+      // 7. Floating Draggable Kana Keypad
+      // ============================
+      function updatePadActiveIndicator() {
+        const pill = $('padCurrentPill');
+        if (!pill || state.questions.length === 0) return;
+        const idx = Math.max(0, Math.min(state.activeIndex, state.questions.length - 1));
+        const q = state.questions[idx];
+        const num = String(idx + 1).padStart(2, '0');
+        const isAudio = state.drill === 'audio2kana';
+        $('padPlayBtn').style.display = isAudio ? 'inline-flex' : 'none';
+
+        if (isAudio) {
+          pill.innerHTML = `#${num} · <span class="pad-prompt-val">听音默写</span>`;
+        } else {
+          const note = q.item.promptNote ? ` (${q.item.promptNote})` : '';
+          pill.innerHTML = `#${num} · <span class="pad-prompt-val">${q.item.romaji}</span>${note}`;
+        }
+
+        const curVal = q.userInput.trim();
+        kanaPadKeys.querySelectorAll('.kana-key').forEach((btn) => {
+          btn.classList.toggle('selected-val', curVal !== '' && btn.textContent === curVal);
+        });
+      }
+
+      function setPadOpen(open) {
+        const allow = isKanaInputDrill() && $('view-quiz').classList.contains('active');
+        state.padOpen = allow ? Boolean(open) : false;
+        kanaPadPanel.classList.toggle('open', state.padOpen);
+        document.body.classList.toggle('pad-open', state.padOpen);
+        $('padFabBtn').classList.toggle('hidden', !allow || state.padOpen);
+        if (state.padOpen) {
+          const curQ = state.questions[state.activeIndex];
+          if (curQ && !state.graded && !curQ.userInput.trim()) {
+            curQ.focusStart = performance.now();
+          }
+          renderKanaPad();
+        }
+      }
+
+      function resetPadPosition() {
+        kanaPadPanel.classList.remove('dragged');
+        kanaPadPanel.style.left = '';
+        kanaPadPanel.style.top = '';
+        $('resetPadPosBtn').style.display = 'none';
+      }
+
+      function ensureCardVisibleAbovePad(inputEl) {
+        if (!state.padOpen || !inputEl) return;
+        const card = inputEl.closest('.q-card');
+        if (!card) return;
+        const cRect = card.getBoundingClientRect();
+        const pRect = kanaPadPanel.getBoundingClientRect();
+        if (cRect.bottom > pRect.top - 14 || cRect.top < 16) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function initPadDrag() {
+        const handle = $('kanaPadDragHandle');
+        let dragging = false, offX = 0, offY = 0;
+
+        handle.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          const rect = kanaPadPanel.getBoundingClientRect();
+          dragging = true;
+          offX = e.clientX - rect.left;
+          offY = e.clientY - rect.top;
+          kanaPadPanel.classList.add('dragged');
+          kanaPadPanel.style.left = `${rect.left}px`;
+          kanaPadPanel.style.top = `${rect.top}px`;
+          handle.classList.add('dragging');
+          $('resetPadPosBtn').style.display = 'inline-flex';
+          handle.setPointerCapture(e.pointerId);
+        });
+
+        handle.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const maxX = Math.max(8, window.innerWidth - kanaPadPanel.offsetWidth - 8);
+          const maxY = Math.max(8, window.innerHeight - kanaPadPanel.offsetHeight - 8);
+          kanaPadPanel.style.left = `${Math.min(Math.max(8, e.clientX - offX), maxX)}px`;
+          kanaPadPanel.style.top = `${Math.min(Math.max(8, e.clientY - offY), maxY)}px`;
+        });
+
+        const end = () => { dragging = false; handle.classList.remove('dragging'); };
+        handle.addEventListener('pointerup', end);
+        handle.addEventListener('pointercancel', end);
+      }
+
+      function createKanaKeyButton(item) {
+        const ch = state.script === 'katakana' ? item.kata : item.hira;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kana-key';
+        btn.textContent = ch;
+        btn.addEventListener('click', () => {
+          if (state.graded) return;
+          const inputs = Array.from(quizGrid.querySelectorAll('.q-input'));
+          const idx = Math.max(0, Math.min(state.activeIndex, inputs.length - 1));
+          const targetInput = inputs[idx];
+          if (!targetInput) return;
+          const q = state.questions[idx];
+          if (q.focusStart) {
+            q.rtSec += Math.min((performance.now() - q.focusStart) / 1000, 25);
+            q.focusStart = 0;
+          }
+          targetInput.value = ch;
+          q.userInput = ch;
+          updateProgress();
+          if (idx + 1 < inputs.length) {
+            focusCard(idx + 1);
+          } else {
+            targetInput.focus({ preventScroll: true });
+            updatePadActiveIndicator();
+          }
+        });
+        return btn;
+      }
+
+      function renderKanaPad() {
+        if (!isKanaInputDrill()) return;
+        $('padModeSeg').querySelectorAll('.pad-mode-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.padmode === state.padMode);
+        });
+        $('shufflePadBtn').style.display = state.padMode === 'grouped' ? 'none' : 'inline-flex';
+
+        const pool = getPool();
+        const itemMap = new Map();
+        pool.forEach((it) => itemMap.set(it.id, it));
+        state.questions.forEach((q) => { if (q.kind === 'kana') itemMap.set(q.item.id, q.item); });
+        const allItems = Array.from(itemMap.values());
+
+        kanaPadKeys.innerHTML = '';
+
+        if (state.padMode === 'grouped') {
+          const activeRowSet = new Set(allItems.map((it) => it.row));
+          const buildGroup = (rowList, labelText, isDakuon) => {
+            const visibleRows = rowList.filter((r) => activeRowSet.has(r));
+            if (visibleRows.length === 0) return;
+            const label = document.createElement('div');
+            label.className = 'kana-pad-section-label';
+            label.textContent = labelText;
+            kanaPadKeys.appendChild(label);
+
+            const grid = document.createElement('div');
+            grid.className = 'kana-pad-grouped';
+            visibleRows.forEach((rowName) => {
+              const rowEl = document.createElement('div');
+              rowEl.className = `kana-pad-row ${isDakuon ? 'dakuon-row' : ''}`;
+              const rowItems = allItems.filter((it) => it.row === rowName);
+              for (let col = 0; col < 5; col++) {
+                const found = rowItems.find((it) => it.col === col);
+                if (found) rowEl.appendChild(createKanaKeyButton(found));
+                else {
+                  const emp = document.createElement('div');
+                  emp.className = 'kana-key-empty';
+                  emp.textContent = '·';
+                  rowEl.appendChild(emp);
+                }
+              }
+              grid.appendChild(rowEl);
+            });
+            kanaPadKeys.appendChild(grid);
+          };
+          buildGroup(SEION_ROWS, '清音 · 五十音行序', false);
+          buildGroup(DAKUON_ROWS, '浊音・半浊音', true);
+        } else if (state.padMode === 'compact') {
+          const batchIds = new Set(state.questions.filter((q) => q.kind === 'kana').map((q) => q.item.id));
+          const batchItems = Array.from(batchIds).map((id) => itemMap.get(id)).filter(Boolean);
+          const targetTotal = Math.min(allItems.length, Math.max(15, batchItems.length + 6));
+          const distractors = shuffle(allItems.filter((it) => !batchIds.has(it.id)))
+            .slice(0, Math.max(0, targetTotal - batchItems.length));
+          const flat = document.createElement('div');
+          flat.className = 'kana-pad-flat';
+          shuffle([...batchItems, ...distractors]).forEach((it) => flat.appendChild(createKanaKeyButton(it)));
+          kanaPadKeys.appendChild(flat);
+        } else {
+          const flat = document.createElement('div');
+          flat.className = 'kana-pad-flat';
+          shuffle(allItems).forEach((it) => flat.appendChild(createKanaKeyButton(it)));
+          kanaPadKeys.appendChild(flat);
+        }
+
+        updatePadActiveIndicator();
+      }
+
+      // ============================
+      // 8. Grading, Fluency RT, Confusion Matrix & Auto Row Unlock
+      // ============================
+      function gradeQuiz() {
+        if (state.graded) return;
+        stopTimer();
+        state.graded = true;
+
+        const prefs = getPrefs();
+        const user = getCurrentUser();
+        const stats = user.stats;
+        const skill = getActiveSkill();
+        const kanaInput = isKanaInputDrill();
+        const cards = quizGrid.querySelectorAll('.q-card');
+
+        let correctCount = 0;
+        let slowCount = 0;
+        let rtSum = 0;
+        let rtCount = 0;
+        const wrongItems = [];
+        const nowTs = Date.now();
+
+        state.questions.forEach((q, idx) => {
+          // Finalize response time if still focused
+          if (q.focusStart && q.userInput.trim()) {
+            q.rtSec += Math.min((performance.now() - q.focusStart) / 1000, 25);
+            q.focusStart = 0;
+          }
+          const rtSec = q.rtSec > 0.05 ? Number(q.rtSec.toFixed(1)) : Number(Math.max(0.8, state.timerSeconds / Math.max(1, state.questions.length)).toFixed(1));
+
+          const raw = q.userInput.trim();
+          let isCorrect = false;
+          let warnNote = '';
+          let confusedWith = null;
+
+          if (q.kind === 'word') {
+            const norm = toHalfWidth(raw).toLowerCase().replace(/\s+/g, '');
+            if (q.item.accept.includes(norm)) isCorrect = true;
+            else if (!norm) warnNote = '未作答';
+          } else if (kanaInput) {
+            const expected = state.script === 'hiragana' ? q.item.hira : q.item.kata;
+            const other = state.script === 'hiragana' ? q.item.kata : q.item.hira;
+            if (raw === expected) {
+              isCorrect = true;
+            } else if (raw === other) {
+              warnNote = state.script === 'hiragana' ? `误填了片假名「${raw}」` : `误填了平假名「${raw}」`;
+            } else if (!raw) {
+              warnNote = '未作答';
+            } else {
+              // Check which kana user mistook it for
+              const typedKana = GOJUON.find((g) => g.hira === raw || g.kata === raw);
+              if (typedKana && typedKana.id !== q.item.id) {
+                confusedWith = typedKana;
+                warnNote = `注意区分：${state.script === 'hiragana' ? q.item.hira : q.item.kata}(${q.item.romaji}) vs ${raw}(${typedKana.romaji})`;
+              }
+            }
+          } else {
+            const norm = toHalfWidth(raw).toLowerCase().replace(/\s+/g, '');
+            if (q.item.accept.includes(norm)) {
+              isCorrect = true;
+            } else if (!norm) {
+              warnNote = '未作答';
+            } else {
+              const typedKana = GOJUON.find((g) => g.accept.includes(norm));
+              if (typedKana && typedKana.id !== q.item.id) {
+                confusedWith = typedKana;
+                const sc = state.script === 'hiragana' ? 'hira' : 'kata';
+                warnNote = `你读成了 ${typedKana[sc]}(${norm})，注意区分 ${q.item[sc]} / ${typedKana[sc]}`;
+              }
+            }
+          }
+
+          // Determine FSRS fluency grade (mode-aware thresholds, generous for kana keypad lookup)
+          let grade = 1;
+          let fluencyLabel = '';
+          const easyLimit = kanaInput ? 4.0 : 2.5;
+          const slowLimit = kanaInput ? 12.0 : 7.0;
+          if (isCorrect) {
+            correctCount++;
+            rtSum += rtSec;
+            rtCount++;
+            if (prefs.fluencyEnabled && q.kind === 'kana') {
+              if (rtSec < easyLimit) { grade = 4; fluencyLabel = `秒答 ${rtSec}s`; }
+              else if (rtSec > slowLimit) { grade = 2; slowCount++; fluencyLabel = `偏慢 ${rtSec}s`; }
+              else { grade = 3; fluencyLabel = `熟练 ${rtSec}s`; }
+            } else {
+              grade = 3;
+              fluencyLabel = `${rtSec}s`;
+            }
+          } else {
+            grade = 1;
+            wrongItems.push(q.item);
+          }
+
+          q.isCorrect = isCorrect;
+          q.grade = grade;
+
+          // Record kanaStats + FSRS + Confusion Matrix
+          if (q.kind === 'kana') {
+            if (!stats.kanaStats[q.item.id]) {
+              stats.kanaStats[q.item.id] = { seen: 0, correct: 0, wrong: 0, streak: 0, lastWrongAt: 0, lastSeenAt: 0 };
+            }
+            const ks = stats.kanaStats[q.item.id];
+            ks.seen += 1;
+            ks.lastSeenAt = nowTs;
+            if (isCorrect) {
+              ks.correct += 1;
+              ks.streak = grade === 2 ? ks.streak : ks.streak + 1;
+            } else {
+              ks.wrong += 1;
+              ks.streak = 0;
+              ks.lastWrongAt = nowTs;
+            }
+            updateFsrsCard(q.item.id, skill, grade, rtSec);
+
+            if (confusedWith) {
+              const pairKey = `${q.item.id}->${confusedWith.id}`;
+              stats.confusions[pairKey] = (stats.confusions[pairKey] || 0) + 1;
+            }
+          }
+
+          // Update Card DOM
+          const card = cards[idx];
+          card.classList.remove('focused');
+          const visualClass = !isCorrect ? 'wrong' : (grade === 2 ? 'hesitant' : 'correct');
+          card.classList.add('graded', visualClass);
+
+          const input = card.querySelector('.q-input');
+          input.readOnly = true;
+
+          const topSpeak = card.querySelector('.speak-mini');
+          topSpeak.style.visibility = 'visible';
+
+          const badge = card.querySelector('.status-dot');
+          badge.style.display = 'inline-block';
+          if (!isCorrect) { badge.className = 'status-dot no'; badge.textContent = '✗'; }
+          else if (grade === 2) { badge.className = 'status-dot slow'; badge.textContent = fluencyLabel; }
+          else { badge.className = 'status-dot ok'; badge.textContent = `✓ ${fluencyLabel}`; }
+
+          const fb = card.querySelector('.q-feedback');
+          if (q.kind === 'word') {
+            fb.innerHTML = `
+              <div class="fb-answer">${isCorrect ? '读音正确' : '正确读音'}<span class="ans-main">${q.item.romaji}</span></div>
+              <div class="fb-pair"><strong>${q.item.kanji}</strong> · ${q.item.meaning}（${q.item.hira} / ${q.item.kata}）</div>
+              ${warnNote ? `<div class="fb-warn">${warnNote}</div>` : ''}
+            `;
+          } else {
+            const expectedDisp = kanaInput
+              ? (state.script === 'hiragana' ? q.item.hira : q.item.kata)
+              : q.item.accept.join(' / ');
+            const originChar = state.script === 'hiragana' ? q.item.hOrigin : q.item.kOrigin;
+            const originKana = state.script === 'hiragana' ? q.item.hira : q.item.kata;
+            const showOriginNow = prefs.showOrigin && (!isCorrect || grade === 2);
+
+            fb.innerHTML = `
+              <div class="fb-answer">${isCorrect ? (grade === 2 ? '答对但偏慢' : '回答正确') : '正确答案'}<span class="ans-main">${expectedDisp}</span></div>
+              <div class="fb-pair">平 ${q.item.hira} · 片 ${q.item.kata} · ${q.item.romaji}</div>
+              ${showOriginNow ? `<div class="fb-origin">字源：${originKana} ← ${originChar}</div>` : ''}
+              ${warnNote ? `<div class="fb-warn">${warnNote}</div>` : ''}
+              ${!isCorrect ? `<div class="fb-tools"><button type="button" class="mini-chip-btn" data-trace-id="${q.item.id}">✎ 描红练字</button></div>` : ''}
+            `;
+            const traceBtn = fb.querySelector('[data-trace-id]');
+            if (traceBtn) {
+              traceBtn.addEventListener('click', () => openTraceModal(q.item, state.script));
+            }
+          }
+        });
+
+        const total = state.questions.length;
+        const score = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        const avgRt = rtCount > 0 ? Number((rtSum / rtCount).toFixed(1)) : Number((state.timerSeconds / Math.max(1, total)).toFixed(1));
+
+        // Progressive Row Unlocking Check
+        let unlockedRowName = '';
+        if (prefs.progressive && state.drill !== 'words' && state.drill !== 'confusable' && total >= 5 && score >= 85 && prefs.unlockedRowCount < ALL_ROWS.length) {
+          prefs.unlockedRowCount += 1;
+          unlockedRowName = ALL_ROWS[prefs.unlockedRowCount - 1];
+        }
+
+        // Persist Stats
+        user.lastActiveAt = nowTs;
+        stats.totalSessions += 1;
+        stats.totalQuestions += total;
+        stats.totalCorrect += correctCount;
+        stats.totalRtSum += rtSum;
+        stats.totalRtCount += rtCount;
+        stats.history.unshift({
+          ts: nowTs,
+          mode: getModeLabel(),
+          total,
+          correct: correctCount,
+          slow: slowCount,
+          score,
+          avgRt,
+          seconds: state.timerSeconds
+        });
+        if (stats.history.length > 50) stats.history.length = 50;
+        saveUserStore();
+
+        // Render Result Banner
+        let stamp = '勉', headline = '继续加油！', comment = '答错和卡顿的假名已提高 FSRS 复现权重，下一批会自动强化。', ringColor = 'var(--vermilion)';
+        if (score === 100 && slowCount === 0) {
+          stamp = '極'; headline = '全对且流利！素晴らしい！';
+          comment = '反应迅速、零失误，这些假名的记忆稳定性已大幅提升！'; ringColor = 'var(--matcha)';
+        } else if (score >= 90) {
+          stamp = '優'; headline = '非常优秀！よくできました！';
+          comment = slowCount > 0 ? `有 ${slowCount} 题虽答对但思考偏慢，系统会适度安排巩固。` : '记忆非常牢固，保持短时高频节奏！';
+          ringColor = 'var(--matcha)';
+        } else if (score >= 75) {
+          stamp = '良'; headline = '稳步进步！いい調子です！';
+          comment = '标红卡片已附汉字字源与描红入口，趁热巩固最有效。'; ringColor = 'var(--indigo)';
+        } else if (score >= 60) {
+          stamp = '可'; headline = '顺利及格，继续巩固！';
+          comment = '建议点「错题重练」或先在「五十音图」听一遍真人读音。'; ringColor = 'var(--amber)';
+        }
+
+        $('scoreNumText').textContent = score;
+        $('gradeStamp').textContent = stamp;
+        $('resultHeadline').textContent = headline;
+        $('resultComment').textContent = comment;
+        $('statCorrect').textContent = `答对 ${correctCount}/${total}`;
+        $('statWrong').textContent = `错误 ${total - correctCount}`;
+        $('statSpeed').textContent = `均速 ${avgRt}s/题`;
+        $('statSlow').style.display = slowCount > 0 ? 'inline-flex' : 'none';
+        $('statSlow').textContent = `卡顿 ${slowCount}`;
+
+        const unlockEl = $('unlockBanner');
+        if (unlockedRowName) {
+          unlockEl.textContent = `恭喜通关！已自动解锁新的一行：${unlockedRowName}（下一批将新旧交错出题）`;
+          unlockEl.classList.add('show');
+          syncModeUI();
+        } else {
+          unlockEl.classList.remove('show');
+        }
+
+        const ring = $('scoreRingFg');
+        ring.style.stroke = ringColor;
+        ring.style.strokeDashoffset = 251.3;
+        requestAnimationFrame(() => { ring.style.strokeDashoffset = 251.3 * (1 - score / 100); });
+
+        const retryBtn = $('retryWrongBtn');
+        if (wrongItems.length > 0) {
+          retryBtn.style.display = 'inline-flex';
+          retryBtn.textContent = `错题重练 (${wrongItems.length}题)`;
+          retryBtn.onclick = () => startQuiz(wrongItems, `错题强化 · ${wrongItems.length} 题`);
+        } else {
+          retryBtn.style.display = 'none';
+        }
+
+        $('submitQuizBtn').disabled = true;
+        $('submitQuizBtn').textContent = `已评分 · ${score} 分`;
+        $('clearInputsBtn').textContent = '重做本批';
+        resultBanner.classList.add('show');
+        resultBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // ============================
+      // 9. Reference Chart & Handwriting Trace Modal
+      // ============================
+      function getMasteryClass(kanaId) {
+        const fcH = getCurrentUser().stats.fsrs[getSkillKey(kanaId, 'hira')];
+        const fcK = getCurrentUser().stats.fsrs[getSkillKey(kanaId, 'kata')];
+        const fc = fcH || fcK;
+        if (!fc) return '';
+        const R = computeRetrievability(fc);
+        if (fc.s >= 3.0 && R >= 0.88) return 'mastered';
+        if (R < 0.8 || fc.lapses > 0) return 'weak';
+        return 'learning';
+      }
+
+      function renderCharts() {
+        renderSingleChart('seionChart', SEION_ROWS, true);
+        renderSingleChart('dakuonChart', DAKUON_ROWS, false);
+      }
+
+      function renderSingleChart(containerId, rows, separateN) {
+        const container = $(containerId);
+        container.innerHTML = '';
+        ['', 'a段', 'i段', 'u段', 'e段', 'o段'].forEach((c) => {
+          const el = document.createElement('div');
+          el.className = 'chart-col-head';
+          el.textContent = c;
+          container.appendChild(el);
+        });
+
+        const appendCell = (item) => {
+          const cell = document.createElement('div');
+          if (!item) { cell.className = 'chart-cell empty'; container.appendChild(cell); return; }
+          cell.className = 'chart-cell';
+          const showH = state.chartDisplay === 'both' || state.chartDisplay === 'hira';
+          const showK = state.chartDisplay === 'both' || state.chartDisplay === 'kata';
+          const mCls = getMasteryClass(item.id);
+          const originTxt = showH && !showK ? item.hOrigin : (!showH && showK ? item.kOrigin : item.hOrigin);
+
+          cell.innerHTML = `
+            <button type="button" class="chart-trace-btn" title="手写描红">✎</button>
+            ${mCls ? `<span class="mastery-dot ${mCls}" title="${mCls === 'mastered' ? '已熟练' : mCls === 'weak' ? '需复习' : '学习中'}"></span>` : ''}
+            <div class="chart-kana-row">
+              ${showH ? `<span class="chart-hira">${item.hira}</span>` : ''}
+              ${showK ? `<span class="chart-kata" style="${!showH ? 'font-size:23px;color:var(--ink);' : ''}">${item.kata}</span>` : ''}
+            </div>
+            <div class="chart-romaji">${item.romaji}</div>
+            <div class="chart-origin">← ${originTxt}</div>
+          `;
+          cell.addEventListener('click', (e) => {
+            if (e.target.closest('.chart-trace-btn')) {
+              openTraceModal(item, state.chartDisplay === 'kata' ? 'katakana' : 'hiragana');
+              return;
+            }
+            playHumanAudio('kana', item.id, cell);
+          });
+          container.appendChild(cell);
+        };
+
+        rows.forEach((rowName) => {
+          const rh = document.createElement('div');
+          rh.className = 'chart-row-head';
+          rh.textContent = rowName;
+          container.appendChild(rh);
+          const rowItems = GOJUON.filter((it) => it.row === rowName && !(separateN && it.id === 'n'));
+          for (let col = 0; col < 5; col++) appendCell(rowItems.find((it) => it.col === col));
+        });
+
+        if (separateN) {
+          const rh = document.createElement('div');
+          rh.className = 'chart-row-head';
+          rh.textContent = '拨音';
+          container.appendChild(rh);
+          appendCell(GOJUON.find((it) => it.id === 'n'));
+          for (let col = 1; col < 5; col++) appendCell(null);
+        }
+      }
+
+      // Handwriting Canvas
+      const traceCanvas = $('traceCanvas');
+      const traceCtx = traceCanvas.getContext('2d');
+      let isDrawing = false;
+
+      function clearTraceCanvas() {
+        traceCtx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+      }
+
+      function renderTraceModal() {
+        const it = state.traceItem;
+        if (!it) return;
+        const isHira = state.traceScript === 'hiragana';
+        const ch = isHira ? it.hira : it.kata;
+        const orig = isHira ? it.hOrigin : it.kOrigin;
+        $('traceModalTitle').textContent = `手写描红 · ${ch} (${it.romaji})`;
+        $('traceWatermark').textContent = ch;
+        $('traceOriginBadge').textContent = `汉字字源：${ch} ← ${orig}`;
+        $('traceSwitchScriptBtn').textContent = isHira ? '切换片假名' : '切换平假名';
+        clearTraceCanvas();
+      }
+
+      function openTraceModal(item, script = 'hiragana') {
+        state.traceItem = item;
+        state.traceScript = script;
+        renderTraceModal();
+        $('traceModalBackdrop').classList.add('open');
+        playHumanAudio('kana', item.id);
+      }
+
+      function initTraceCanvas() {
+        const getPos = (e) => {
+          const rect = traceCanvas.getBoundingClientRect();
+          const scaleX = traceCanvas.width / rect.width;
+          const scaleY = traceCanvas.height / rect.height;
+          return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+        };
+        traceCanvas.addEventListener('pointerdown', (e) => {
+          isDrawing = true;
+          traceCanvas.setPointerCapture(e.pointerId);
+          const p = getPos(e);
+          traceCtx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#1e2430';
+          traceCtx.lineWidth = 14;
+          traceCtx.lineCap = 'round';
+          traceCtx.lineJoin = 'round';
+          traceCtx.beginPath();
+          traceCtx.moveTo(p.x, p.y);
+        });
+        traceCanvas.addEventListener('pointermove', (e) => {
+          if (!isDrawing) return;
+          const p = getPos(e);
+          traceCtx.lineTo(p.x, p.y);
+          traceCtx.stroke();
+        });
+        const stop = () => { isDrawing = false; };
+        traceCanvas.addEventListener('pointerup', stop);
+        traceCanvas.addEventListener('pointercancel', stop);
+      }
+
+      // ============================
+      // 10. Stats View, Settings Modal & User Modal
+      // ============================
+      function syncUserHeader() {
+        const u = getCurrentUser();
+        $('headerUserAvatar').textContent = u.avatar || 'あ';
+        $('headerUserName').textContent = u.name;
+      }
+
+      function renderStatsView() {
+        const u = getCurrentUser();
+        const s = u.stats;
+        const avgAcc = s.totalQuestions > 0 ? Math.round((s.totalCorrect / s.totalQuestions) * 100) : 0;
+        const avgRt = s.totalRtCount > 0 ? (s.totalRtSum / s.totalRtCount).toFixed(1) : '--';
+
+        // Count due FSRS cards & mastered kana
+        let dueCount = 0;
+        const masteredSet = new Set();
+        Object.entries(s.fsrs || {}).forEach(([key, fc]) => {
+          const id = key.split(':')[0];
+          const R = computeRetrievability(fc);
+          if (R < 0.9) dueCount++;
+          if (fc.s >= 3.0 && R >= 0.88) masteredSet.add(id);
+        });
+
+        $('statsUserTitle').textContent = `${u.name} 的成长档案`;
+        $('statsOverview').innerHTML = `
+          <div class="stat-card"><div class="sc-label">完成测验</div><div class="sc-value">${s.totalSessions}</div></div>
+          <div class="stat-card"><div class="sc-label">历史正确率</div><div class="sc-value" style="color:${avgAcc >= 80 ? 'var(--matcha)' : 'var(--indigo)'}">${avgAcc}%</div></div>
+          <div class="stat-card"><div class="sc-label">平均反应时</div><div class="sc-value">${avgRt}<span style="font-size:13px;color:var(--ink-muted);">s</span></div></div>
+          <div class="stat-card"><div class="sc-label">FSRS 今日待复习</div><div class="sc-value" style="color:${dueCount > 0 ? 'var(--vermilion)' : 'var(--matcha)'}">${dueCount}</div></div>
+          <div class="stat-card"><div class="sc-label">已熟练掌握</div><div class="sc-value" style="color:var(--matcha)">${masteredSet.size}<span style="font-size:13px;color:var(--ink-muted);">/71</span></div></div>
+        `;
+
+        // Priority review queue
+        const trackedIds = new Set([
+          ...Object.keys(s.kanaStats || {}),
+          ...Object.keys(s.fsrs || {}).map((k) => k.split(':')[0])
+        ]);
+        const priorityList = Array.from(trackedIds)
+          .map((id) => {
+            const ks = s.kanaStats[id] || { wrong: 0, correct: 0 };
+            const fc = s.fsrs[getSkillKey(id, getActiveSkill())] || s.fsrs[getSkillKey(id, 'hira')] || s.fsrs[getSkillKey(id, 'kata')];
+            const R = fc ? Math.round(computeRetrievability(fc) * 100) : null;
+            return { id, ks, fc, R, weight: getKanaWeight(id) };
+          })
+          .filter((x) => x.weight > 1.35 || x.ks.wrong > 0 || (x.R !== null && x.R < 90))
+          .sort((a, b) => b.weight - a.weight)
+          .slice(0, 20);
+
+        const weakContainer = $('weakKanaContainer');
+        if (priorityList.length === 0) {
+          weakContainer.innerHTML = '<div class="empty-state">暂无待强化假名，继续保持！</div>';
+          $('practiceDueBtn').disabled = true;
+        } else {
+          $('practiceDueBtn').disabled = false;
+          const grid = document.createElement('div');
+          grid.className = 'weak-grid';
+          priorityList.forEach(({ id, ks, R, weight }) => {
+            const item = GOJUON.find((g) => g.id === id);
+            if (!item) return;
+            const chip = document.createElement('div');
+            chip.className = 'weak-chip';
+            chip.title = '点击听真人读音';
+            chip.innerHTML = `
+              <span class="wk-kana">${item.hira} / ${item.kata}</span>
+              <span class="wk-meta">
+                <strong>${item.romaji}</strong>
+                ${R !== null ? ` · 留存 ${R}%` : ''}
+                ${ks.wrong > 0 ? ` · 错${ks.wrong}次` : ''}
+                <span class="weight-badge">${weight.toFixed(1)}x</span>
+              </span>
+            `;
+            chip.addEventListener('click', () => playHumanAudio('kana', item.id));
+            grid.appendChild(chip);
+          });
+          weakContainer.innerHTML = '';
+          weakContainer.appendChild(grid);
+        }
+
+        // Confusion Matrix
+        const confEntries = Object.entries(s.confusions || {})
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 12);
+        const confEl = $('confusionContainer');
+        if (confEntries.length === 0) {
+          confEl.innerHTML = '<div class="empty-state">尚未检测到高频混淆对（答错混认其他假名时会自动记录）</div>';
+        } else {
+          const grid = document.createElement('div');
+          grid.className = 'weak-grid';
+          confEntries.forEach(([pair, cnt]) => {
+            const [aId, bId] = pair.split('->');
+            const a = GOJUON.find((g) => g.id === aId);
+            const b = GOJUON.find((g) => g.id === bId);
+            if (!a || !b) return;
+            const chip = document.createElement('div');
+            chip.className = 'weak-chip';
+            chip.innerHTML = `
+              <span class="wk-kana">${a.hira}/${a.kata} ↔ ${b.hira}/${b.kata}</span>
+              <span class="wk-meta">${a.romaji} / ${b.romaji} · 混淆 ${cnt} 次</span>
+            `;
+            chip.addEventListener('click', () => playHumanAudio('kana', a.id));
+            grid.appendChild(chip);
+          });
+          confEl.innerHTML = '';
+          confEl.appendChild(grid);
+        }
+
+        // History
+        const histEl = $('historyList');
+        if (s.history.length === 0) {
+          histEl.innerHTML = '<div class="empty-state">还没有测验记录</div>';
+        } else {
+          histEl.innerHTML = s.history.map((h) => {
+            const d = new Date(h.ts);
+            const dateStr = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            const col = h.score >= 90 ? 'var(--matcha)' : h.score >= 60 ? 'var(--indigo)' : 'var(--vermilion)';
+            return `
+              <div class="history-item">
+                <div><strong>${escapeHtml(h.mode)}</strong><span style="color:var(--ink-muted);margin-left:8px;font-size:12px;">${dateStr}</span></div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="color:var(--ink-secondary);font-size:12.5px;">对 ${h.correct}/${h.total}${h.avgRt ? ` · 均速 ${h.avgRt}s` : ''}</span>
+                  <span class="history-score" style="color:${col}">${h.score}分</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Settings Modal Sync
+      let settingsSnapshot = '';
+
+      function syncSettingsModalUI(skipCountInput = false) {
+        const p = getPrefs();
+        const poolLen = getPool().length;
+        $('optProgressive').checked = p.progressive;
+        $('optFsrs').checked = p.fsrsEnabled;
+        $('optFluency').checked = p.fluencyEnabled;
+        $('optInterleave').checked = p.interleaveConfusable;
+        $('optShowOrigin').checked = p.showOrigin;
+        $('optAutoAudio').checked = p.autoAudio;
+
+        $('progressiveControls').style.display = p.progressive ? 'flex' : 'none';
+        $('manualRowControls').style.display = p.progressive ? 'none' : 'block';
+        const unlocked = ALL_ROWS.slice(0, p.unlockedRowCount);
+        $('stageDetailText').textContent = `已解锁 ${p.unlockedRowCount}/${ALL_ROWS.length} 行（あ〜${unlocked[unlocked.length - 1]} · 共 ${poolLen} 音）`;
+        $('unlockNextRowBtn').disabled = p.unlockedRowCount >= ALL_ROWS.length;
+
+        // Count pills
+        $('countPills').querySelectorAll('.pill-btn').forEach((b) => {
+          b.classList.toggle('active', parseInt(b.dataset.count, 10) === p.batchCount);
+        });
+        if (!skipCountInput) {
+          $('customCountInput').value = p.batchCount === 999 ? poolLen : p.batchCount;
+        }
+
+        const capHint = $('batchCapHint');
+        if (p.batchCount !== 999 && p.batchCount > poolLen) {
+          capHint.style.display = 'block';
+          capHint.textContent = `提示：当前已选范围仅含 ${poolLen} 音，实际每批最多出 ${poolLen} 题（可在上方解锁更多行或关闭「渐进闯关」自由选行）`;
+        } else {
+          capHint.style.display = 'none';
+        }
+
+        // Manual row chips
+        const chipsWrap = $('settingsRowChips');
+        chipsWrap.innerHTML = '';
+        const manualSet = new Set(p.manualRows);
+        ALL_ROWS.forEach((row) => {
+          const isDakuon = DAKUON_ROWS.includes(row);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `row-chip ${isDakuon ? 'dakuon-chip' : ''} ${manualSet.has(row) ? 'active' : ''}`;
+          btn.textContent = row;
+          btn.addEventListener('click', () => {
+            if (manualSet.has(row)) {
+              if (manualSet.size === 1) { showToast('至少保留一行假名'); return; }
+              manualSet.delete(row);
+            } else {
+              manualSet.add(row);
+            }
+            p.manualRows = ALL_ROWS.filter((r) => manualSet.has(r));
+            saveUserStore();
+            syncSettingsModalUI();
+          });
+          chipsWrap.appendChild(btn);
+        });
+      }
+
+      function commitCustomCountInput() {
+        const rawVal = parseInt($('customCountInput').value, 10);
+        if (!Number.isNaN(rawVal) && rawVal >= 1) {
+          const p = getPrefs();
+          const clamped = Math.max(1, Math.min(71, rawVal));
+          if (p.batchCount !== 999 || clamped !== getPool().length) {
+            p.batchCount = clamped;
+            saveUserStore();
+          }
+        }
+      }
+
+      function openSettingsModal() {
+        settingsSnapshot = JSON.stringify(getPrefs());
+        syncSettingsModalUI();
+        $('settingsModalBackdrop').classList.add('open');
+      }
+
+      function closeSettingsModal(forceRestart = false) {
+        if (!$('settingsModalBackdrop').classList.contains('open')) return;
+        commitCustomCountInput();
+        $('settingsModalBackdrop').classList.remove('open');
+        const changed = JSON.stringify(getPrefs()) !== settingsSnapshot;
+        syncModeUI();
+        if (forceRestart || changed) {
+          startQuiz();
+          const poolLen = getPool().length;
+          const actual = state.questions.length;
+          showToast(`已应用设置：当前范围 ${poolLen} 音，本批 ${actual} 题`);
+        }
+      }
+
+      // User Modal
+      function renderAvatarPicker() {
+        const picker = $('avatarPicker');
+        picker.innerHTML = '<span style="font-size:12px;color:var(--ink-muted);margin-right:4px;">印章头像：</span>';
+        AVATAR_CHOICES.forEach((ch) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `avatar-opt ${state.selectedAvatar === ch ? 'active' : ''}`;
+          btn.textContent = ch;
+          btn.addEventListener('click', () => { state.selectedAvatar = ch; renderAvatarPicker(); });
+          picker.appendChild(btn);
+        });
+      }
+
+      function renderUserModalList() {
+        const listEl = $('userListContainer');
+        listEl.innerHTML = '';
+        userStore.users.forEach((u) => {
+          const isActive = u.id === userStore.activeUserId;
+          const s = u.stats;
+          const acc = s.totalQuestions > 0 ? Math.round((s.totalCorrect / s.totalQuestions) * 100) : 0;
+          const row = document.createElement('div');
+          row.className = `user-row ${isActive ? 'active' : ''}`;
+          row.innerHTML = `
+            <div class="user-row-main">
+              <span class="user-avatar-dot">${escapeHtml(u.avatar || 'あ')}</span>
+              <div>
+                <div class="user-row-name">
+                  <span>${escapeHtml(u.name)}</span>
+                  ${isActive ? '<span class="user-active-tag">当前</span>' : ''}
+                </div>
+                <div class="user-row-meta">测验 ${s.totalSessions} 次 · 正确率 ${acc}% · 解锁 ${u.prefs.unlockedRowCount} 行</div>
+              </div>
+            </div>
+            ${userStore.users.length > 1 ? '<button type="button" class="user-del-btn">删除</button>' : ''}
+          `;
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.user-del-btn')) return;
+            if (!isActive) {
+              userStore.activeUserId = u.id;
+              u.lastActiveAt = Date.now();
+              saveUserStore();
+              syncUserHeader();
+              renderStatsView();
+              startQuiz();
+              showToast(`已切换至学员「${u.name}」`);
+            }
+            $('userModalBackdrop').classList.remove('open');
+          });
+          const delBtn = row.querySelector('.user-del-btn');
+          if (delBtn) {
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (!confirm(`确定删除学员「${u.name}」及全部记录？`)) return;
+              userStore.users = userStore.users.filter((x) => x.id !== u.id);
+              if (userStore.activeUserId === u.id) userStore.activeUserId = userStore.users[0].id;
+              saveUserStore();
+              syncUserHeader();
+              renderUserModalList();
+              renderStatsView();
+              startQuiz();
+            });
+          }
+          listEl.appendChild(row);
+        });
+      }
+
+      function handleRegisterUser() {
+        const input = $('newUserNameInput');
+        const name = input.value.trim();
+        if (!name) { showToast('请输入学员昵称'); input.focus(); return; }
+        if (userStore.users.some((u) => u.name.toLowerCase() === name.toLowerCase())) {
+          showToast('该昵称已存在，请直接点击切换'); return;
+        }
+        const u = createDefaultUser(name, state.selectedAvatar, 2);
+        userStore.users.unshift(u);
+        userStore.activeUserId = u.id;
+        saveUserStore();
+        input.value = '';
+        syncUserHeader();
+        renderStatsView();
+        startQuiz();
+        $('userModalBackdrop').classList.remove('open');
+        showToast(`欢迎新学员「${name}」，已按研究默认开启第 1 关（あ・か行）！`);
+      }
+
+      // ============================
+      // 11. Event Wiring
+      // ============================
+      function switchView(viewName) {
+        document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.view === viewName));
+        document.querySelectorAll('.view-section').forEach((sec) => sec.classList.toggle('active', sec.id === `view-${viewName}`));
+        const isQuiz = viewName === 'quiz';
+        document.body.classList.toggle('pad-open', isQuiz && state.padOpen);
+        $('padFabBtn').classList.toggle('hidden', !isQuiz || !isKanaInputDrill() || state.padOpen);
+        if (viewName === 'chart') renderCharts();
+        if (viewName === 'stats') renderStatsView();
+      }
+
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.addEventListener('click', () => switchView(tab.dataset.view));
+      });
+
+      $('scriptSegment').addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.script = btn.dataset.script;
+        startQuiz();
+      });
+
+      $('drillSegment').addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.drill = btn.dataset.drill;
+        startQuiz();
+      });
+
+      $('startNewBatchBtn').addEventListener('click', () => startQuiz());
+      $('nextBatchBtn').addEventListener('click', () => startQuiz());
+
+      $('submitQuizBtn').addEventListener('click', () => {
+        if (state.graded) return;
+        const filled = state.questions.filter((q) => q.userInput.trim()).length;
+        if (filled === 0) {
+          showToast('你还没有填写任何答案哦！');
+          const first = quizGrid.querySelector('.q-input');
+          if (first) first.focus();
+          return;
+        }
+        gradeQuiz();
+      });
+
+      $('clearInputsBtn').addEventListener('click', () => {
+        if (state.graded) {
+          startQuiz(state.questions.map((q) => q.item), '重做本批');
+          return;
+        }
+        state.questions.forEach((q) => { q.userInput = ''; q.rtSec = 0; q.focusStart = 0; });
+        quizGrid.querySelectorAll('.q-input').forEach((inp) => { inp.value = ''; });
+        updateProgress();
+        focusCard(0);
+      });
+
+      // Floating Pad controls
+      $('padFabBtn').addEventListener('click', () => setPadOpen(true));
+      $('closePadBtn').addEventListener('click', () => setPadOpen(false));
+      $('resetPadPosBtn').addEventListener('click', resetPadPosition);
+      $('shufflePadBtn').addEventListener('click', renderKanaPad);
+      $('padPlayBtn').addEventListener('click', () => {
+        const q = state.questions[state.activeIndex];
+        if (q) playHumanAudio(q.kind === 'word' ? 'word' : 'kana', q.item.id);
+      });
+      $('padModeSeg').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pad-mode-btn');
+        if (!btn) return;
+        state.padMode = btn.dataset.padmode;
+        renderKanaPad();
+      });
+      $('padPrevBtn').addEventListener('click', () => focusCard(Math.max(0, state.activeIndex - 1)));
+      $('padNextBtn').addEventListener('click', () => focusCard(Math.min(state.questions.length - 1, state.activeIndex + 1)));
+      $('padClearBtn').addEventListener('click', () => {
+        if (state.graded) return;
+        const inputs = Array.from(quizGrid.querySelectorAll('.q-input'));
+        const idx = Math.max(0, Math.min(state.activeIndex, inputs.length - 1));
+        if (!inputs[idx]) return;
+        inputs[idx].value = '';
+        state.questions[idx].userInput = '';
+        updateProgress();
+        updatePadActiveIndicator();
+        inputs[idx].focus({ preventScroll: true });
+      });
+
+      // Settings Modal wiring
+      $('openSettingsBtn').addEventListener('click', openSettingsModal);
+      $('quickSettingsLink').addEventListener('click', openSettingsModal);
+      $('closeSettingsBtn').addEventListener('click', () => closeSettingsModal(false));
+      $('applySettingsBtn').addEventListener('click', () => closeSettingsModal(true));
+      $('settingsModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === $('settingsModalBackdrop')) closeSettingsModal(false);
+      });
+
+      $('optProgressive').addEventListener('change', (e) => {
+        getPrefs().progressive = e.target.checked;
+        saveUserStore(); syncSettingsModalUI();
+      });
+      $('optFsrs').addEventListener('change', (e) => { getPrefs().fsrsEnabled = e.target.checked; saveUserStore(); });
+      $('optFluency').addEventListener('change', (e) => { getPrefs().fluencyEnabled = e.target.checked; saveUserStore(); });
+      $('optInterleave').addEventListener('change', (e) => { getPrefs().interleaveConfusable = e.target.checked; saveUserStore(); });
+      $('optShowOrigin').addEventListener('change', (e) => { getPrefs().showOrigin = e.target.checked; saveUserStore(); });
+      $('optAutoAudio').addEventListener('change', (e) => { getPrefs().autoAudio = e.target.checked; saveUserStore(); });
+
+      $('unlockNextRowBtn').addEventListener('click', () => {
+        const p = getPrefs();
+        if (p.unlockedRowCount < ALL_ROWS.length) {
+          p.unlockedRowCount += 1;
+          saveUserStore(); syncSettingsModalUI();
+          showToast(`已解锁：${ALL_ROWS[p.unlockedRowCount - 1]}`);
+        }
+      });
+      $('unlockAllSeionBtn').addEventListener('click', () => {
+        getPrefs().unlockedRowCount = 10;
+        saveUserStore(); syncSettingsModalUI(); showToast('已解锁全部 46 清音');
+      });
+      $('unlockAll71Btn').addEventListener('click', () => {
+        getPrefs().unlockedRowCount = ALL_ROWS.length;
+        saveUserStore(); syncSettingsModalUI(); showToast('已解锁全部 71 音（含浊音/半浊音）');
+      });
+      $('selectSeionOnlyBtn').addEventListener('click', () => {
+        getPrefs().manualRows = [...SEION_ROWS];
+        saveUserStore(); syncSettingsModalUI();
+      });
+      $('selectAllRowsBtn').addEventListener('click', () => {
+        getPrefs().manualRows = [...ALL_ROWS];
+        saveUserStore(); syncSettingsModalUI();
+      });
+
+      $('countPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pill-btn');
+        if (!btn) return;
+        getPrefs().batchCount = parseInt(btn.dataset.count, 10);
+        saveUserStore(); syncSettingsModalUI();
+      });
+      $('customCountInput').addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        if (Number.isNaN(v) || v < 1) return;
+        getPrefs().batchCount = Math.max(1, Math.min(71, v));
+        saveUserStore();
+        syncSettingsModalUI(true);
+      });
+      $('customCountInput').addEventListener('change', (e) => {
+        let v = Math.max(1, Math.min(71, parseInt(e.target.value, 10) || 10));
+        e.target.value = v;
+        getPrefs().batchCount = v;
+        saveUserStore();
+        syncSettingsModalUI();
+      });
+
+      $('testHumanAudioBtn').addEventListener('click', () => {
+        playHumanAudio('word', 'sakura', $('testHumanAudioBtn'));
+        showToast('正在播放真人录音：さくら (樱花)');
+      });
+
+      $('resetDefaultsBtn').addEventListener('click', () => {
+        getCurrentUser().prefs = createDefaultPrefs(2);
+        saveUserStore(); syncSettingsModalUI(); showToast('已恢复记忆科学推荐默认设置');
+      });
+
+      // User Modal wiring
+      $('openUserModalBtn').addEventListener('click', () => {
+        renderAvatarPicker(); renderUserModalList();
+        $('userModalBackdrop').classList.add('open');
+        $('newUserNameInput').focus();
+      });
+      $('closeUserModalBtn').addEventListener('click', () => $('userModalBackdrop').classList.remove('open'));
+      $('userModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === $('userModalBackdrop')) $('userModalBackdrop').classList.remove('open');
+      });
+      $('registerUserBtn').addEventListener('click', handleRegisterUser);
+      $('newUserNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleRegisterUser(); } });
+
+      $('exportDataBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(userStore, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `gojuon-profiles-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click(); URL.revokeObjectURL(url);
+        showToast('已导出所有学员学习档案');
+      });
+      $('importDataBtn').addEventListener('click', () => $('importFileInput').click());
+      $('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.users) || parsed.users.length === 0) throw new Error();
+            parsed.users.forEach((u) => {
+              u.stats = normalizeStats(u.stats);
+              u.prefs = normalizePrefs(u.prefs, u.stats.totalSessions > 0);
+            });
+            userStore.users = parsed.users;
+            userStore.activeUserId = parsed.users.some((u) => u.id === parsed.activeUserId) ? parsed.activeUserId : parsed.users[0].id;
+            saveUserStore(); syncUserHeader(); renderUserModalList(); renderStatsView(); startQuiz();
+            showToast(`成功导入 ${parsed.users.length} 个学员档案`);
+          } catch (_) { showToast('备份文件格式无效'); }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Trace modal wiring
+      $('closeTraceBtn').addEventListener('click', () => $('traceModalBackdrop').classList.remove('open'));
+      $('traceModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === $('traceModalBackdrop')) $('traceModalBackdrop').classList.remove('open');
+      });
+      $('traceClearBtn').addEventListener('click', clearTraceCanvas);
+      $('traceAudioBtn').addEventListener('click', () => {
+        if (state.traceItem) playHumanAudio('kana', state.traceItem.id, $('traceAudioBtn'));
+      });
+      $('traceSwitchScriptBtn').addEventListener('click', () => {
+        state.traceScript = state.traceScript === 'hiragana' ? 'katakana' : 'hiragana';
+        renderTraceModal();
+      });
+
+      // Chart & Stats actions
+      $('chartDisplaySeg').addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.chartDisplay = btn.dataset.chart;
+        $('chartDisplaySeg').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderCharts();
+      });
+
+      $('practiceDueBtn').addEventListener('click', () => {
+        const s = getCurrentUser().stats;
+        const trackedIds = new Set([...Object.keys(s.kanaStats || {}), ...Object.keys(s.fsrs || {}).map((k) => k.split(':')[0])]);
+        const items = Array.from(trackedIds)
+          .sort((a, b) => getKanaWeight(b) - getKanaWeight(a))
+          .slice(0, 12)
+          .map((id) => GOJUON.find((g) => g.id === id))
+          .filter(Boolean);
+        if (items.length === 0) { showToast('暂无到期复习假名'); return; }
+        if (state.drill === 'words') state.drill = 'romaji2kana';
+        switchView('quiz');
+        startQuiz(items, `FSRS 优先复习 · ${items.length} 题`);
+      });
+
+      $('resetStatsBtn').addEventListener('click', () => {
+        const u = getCurrentUser();
+        if (!confirm(`确定要重置学员「${u.name}」的 FSRS 曲线与全部学习记录吗？`)) return;
+        u.stats = createEmptyStats();
+        saveUserStore(); renderStatsView(); startQuiz();
+        showToast(`已重置「${u.name}」的档案`);
+      });
+
+      // Global shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSettingsModal(false);
+          $('userModalBackdrop').classList.remove('open');
+          $('traceModalBackdrop').classList.remove('open');
+          return;
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          if ($('view-quiz').classList.contains('active') && !state.graded) {
+            e.preventDefault();
+            gradeQuiz();
+          }
+        }
+      });
+
+      // Theme
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem('gojuon_dojo_theme', theme); } catch (_) {}
+        $('themeIcon').innerHTML = theme === 'dark'
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+      $('themeToggle').addEventListener('click', () => {
+        applyTheme((document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark');
+      });
+
+      // ============================
+      // 12. Boot
+      // ============================
+      let savedTheme = 'light';
+      try { savedTheme = localStorage.getItem('gojuon_dojo_theme') || 'light'; } catch (_) {}
+      applyTheme(savedTheme);
+      saveUserStore();
+      syncUserHeader();
+      initPadDrag();
+      initTraceCanvas();
+      startQuiz();
+    })();
+  </script>
+</body>
+</html>
