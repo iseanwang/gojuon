@@ -1097,6 +1097,67 @@
     .ctx-meta { font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono); }
     .ctx-divider { height: 1px; background: var(--border); margin: 4px 6px; }
 
+    /* Quiz Start / Ready Screen */
+    .quiz-start-screen {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 44px 28px 40px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-top: 6px;
+      animation: fadeIn 0.22s ease;
+    }
+    .quiz-start-screen.hidden { display: none; }
+    .quiz-active-stage.hidden { display: none; }
+    .start-emblem {
+      width: 72px; height: 72px; border-radius: 20px;
+      background: var(--indigo-soft); color: var(--indigo);
+      border: 1.5px solid rgba(43, 76, 126, 0.2);
+      display: grid; place-items: center;
+      font-family: var(--font-jp); font-size: 36px; font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+    .start-title {
+      font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink);
+    }
+    .start-desc {
+      font-size: 14px; color: var(--ink-muted); max-width: 440px; line-height: 1.6;
+    }
+    .start-meta-grid {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin: 4px 0 6px;
+    }
+    .start-meta-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 13px; border-radius: 999px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 600; color: var(--ink-soft);
+    }
+    .start-meta-chip strong { color: var(--indigo); font-weight: 700; }
+    .start-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;
+      margin-top: 6px;
+    }
+    .start-cta-btn {
+      padding: 13px 34px; font-size: 16px; font-weight: 700; border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(196, 61, 45, 0.25);
+    }
+    .start-tip {
+      font-size: 12px; color: var(--ink-muted); margin-top: 2px;
+    }
+    @media (max-width: 640px) {
+      .quiz-start-screen { padding: 28px 18px 26px; gap: 13px; }
+      .start-emblem { width: 60px; height: 60px; font-size: 30px; border-radius: 16px; }
+      .start-title { font-size: 19px; }
+      .start-actions { width: 100%; flex-direction: column; }
+      .start-actions .btn { width: 100%; justify-content: center; }
+    }
+
     .settings-pill-btn {
       display: inline-flex;
       align-items: center;
@@ -1378,67 +1439,88 @@
         </div>
       </div>
 
-      <!-- Quiet Contextual Status Strip -->
-      <div class="status-strip">
-        <div class="status-left">
-          <span class="meta-tag indigo clickable" id="stageSummaryTag" title="点击修改练习范围与题量">自由选行 · 10 行 (46音)</span>
-          <span class="meta-tag" id="batchStrategyTag">FSRS 智能调度 · 20 题</span>
-          <button class="link-btn" id="quickSettingsLink" type="button">⚙ 修改设置</button>
+      <!-- Quiz Ready / Click-to-Start Screen -->
+      <div class="quiz-start-screen" id="quizStartScreen">
+        <div class="start-emblem" id="startEmblem">あ</div>
+        <div>
+          <h2 class="start-title" id="startModeTitle">看音写字 · 平假名</h2>
+          <p class="start-desc" id="startModeDesc">根据罗马字写出对应平假名，点击开始后立即出题并开始计时</p>
         </div>
-        <div class="progress-cluster">
-          <span id="filledCountText">0 / 20</span>
-          <div class="mini-progress-track"><div class="mini-progress-fill" id="miniProgressFill"></div></div>
-          <span class="timer-pill" id="timerDisplay">00:00</span>
+        <div class="start-meta-grid" id="startMetaGrid"></div>
+        <div class="start-actions">
+          <button class="btn btn-vermilion start-cta-btn" id="beginQuizBtn" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            开始测验
+          </button>
+          <button class="btn btn-ghost" id="startOpenSettingsBtn" type="button">⚙ 调整题量与范围</button>
         </div>
+        <div class="start-tip">点击「开始测验」或按 <kbd>Enter</kbd> 进入答题并开始计时</div>
       </div>
 
-      <!-- Result Banner -->
-      <div class="result-banner" id="resultBanner">
-        <div class="result-left">
-          <div class="score-ring-wrap">
-            <svg viewBox="0 0 96 96">
-              <circle class="score-ring-bg" cx="48" cy="48" r="40" />
-              <circle class="score-ring-fg" id="scoreRingFg" cx="48" cy="48" r="40" />
-            </svg>
-            <div class="score-ring-text">
-              <span class="score-ring-num" id="scoreNumText">0</span>
-              <span class="score-ring-label">分 / 100</span>
-            </div>
+      <!-- Active Quiz Stage (shown after clicking Start) -->
+      <div class="quiz-active-stage hidden" id="quizActiveStage">
+        <!-- Quiet Contextual Status Strip -->
+        <div class="status-strip">
+          <div class="status-left">
+            <span class="meta-tag indigo clickable" id="stageSummaryTag" title="点击修改练习范围与题量">自由选行 · 10 行 (46音)</span>
+            <span class="meta-tag" id="batchStrategyTag">FSRS 智能调度 · 20 题</span>
+            <button class="link-btn" id="quickSettingsLink" type="button">⚙ 修改设置</button>
           </div>
-          <div class="result-summary">
-            <h2>
-              <span class="grade-stamp" id="gradeStamp">優</span>
-              <span id="resultHeadline">测验完成！</span>
-            </h2>
-            <p class="comment" id="resultComment"></p>
-            <div class="result-stats-row">
-              <span class="stat-pill good" id="statCorrect">答对 0</span>
-              <span class="stat-pill amber" id="statSlow" style="display:none;">卡顿 0</span>
-              <span class="stat-pill bad" id="statWrong">错误 0</span>
-              <span class="stat-pill" id="statSpeed">均速 0s/题</span>
-            </div>
-            <div class="unlock-banner" id="unlockBanner"></div>
+          <div class="progress-cluster">
+            <span id="filledCountText">0 / 20</span>
+            <div class="mini-progress-track"><div class="mini-progress-fill" id="miniProgressFill"></div></div>
+            <span class="timer-pill" id="timerDisplay">00:00</span>
           </div>
         </div>
-        <div class="result-actions">
-          <button class="btn btn-vermilion" id="retryWrongBtn" style="display:none;">错题重练</button>
-          <button class="btn btn-primary" id="nextBatchBtn">再来一批</button>
-        </div>
-      </div>
 
-      <!-- Quiz Cards -->
-      <div class="quiz-grid" id="quizGrid"></div>
-
-      <!-- Minimal Action Footer -->
-      <div class="quiz-footer">
-        <div class="footer-hints">
-          <span><kbd>Enter</kbd> 下一题</span>
-          <span><kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> 提交</span>
-          <span id="inputHintText">使用日文输入法或右下角「悬浮键盘」作答</span>
+        <!-- Result Banner -->
+        <div class="result-banner" id="resultBanner">
+          <div class="result-left">
+            <div class="score-ring-wrap">
+              <svg viewBox="0 0 96 96">
+                <circle class="score-ring-bg" cx="48" cy="48" r="40" />
+                <circle class="score-ring-fg" id="scoreRingFg" cx="48" cy="48" r="40" />
+              </svg>
+              <div class="score-ring-text">
+                <span class="score-ring-num" id="scoreNumText">0</span>
+                <span class="score-ring-label">分 / 100</span>
+              </div>
+            </div>
+            <div class="result-summary">
+              <h2>
+                <span class="grade-stamp" id="gradeStamp">優</span>
+                <span id="resultHeadline">测验完成！</span>
+              </h2>
+              <p class="comment" id="resultComment"></p>
+              <div class="result-stats-row">
+                <span class="stat-pill good" id="statCorrect">答对 0</span>
+                <span class="stat-pill amber" id="statSlow" style="display:none;">卡顿 0</span>
+                <span class="stat-pill bad" id="statWrong">错误 0</span>
+                <span class="stat-pill" id="statSpeed">均速 0s/题</span>
+              </div>
+              <div class="unlock-banner" id="unlockBanner"></div>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-vermilion" id="retryWrongBtn" style="display:none;">错题重练</button>
+            <button class="btn btn-primary" id="nextBatchBtn">再来一批</button>
+          </div>
         </div>
-        <div class="footer-buttons">
-          <button class="btn btn-ghost" id="clearInputsBtn" type="button">重填</button>
-          <button class="btn btn-vermilion" id="submitQuizBtn" type="button">提交评分</button>
+
+        <!-- Quiz Cards -->
+        <div class="quiz-grid" id="quizGrid"></div>
+
+        <!-- Minimal Action Footer -->
+        <div class="quiz-footer">
+          <div class="footer-hints">
+            <span><kbd>Enter</kbd> 下一题</span>
+            <span><kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> 提交</span>
+            <span id="inputHintText">使用日文输入法或右下角「悬浮键盘」作答</span>
+          </div>
+          <div class="footer-buttons">
+            <button class="btn btn-ghost" id="clearInputsBtn" type="button">重填</button>
+            <button class="btn btn-vermilion" id="submitQuizBtn" type="button">提交评分</button>
+          </div>
         </div>
       </div>
 
@@ -1936,7 +2018,8 @@
           kanaStats: {},   // { [id]: { seen, correct, wrong, streak, lastWrongAt, lastSeenAt } }
           fsrs: {},        // { [`${id}:${skill}`]: { d, s, lastReview, reps, lapses, rtAvg } }
           confusions: {},  // { [`${expectedId}->${typedId}`]: count }
-          manualLevels: {} // { [id]: 1 | 2 | 3 } user-marked unfamiliarity level
+          manualLevels: {}, // { [id]: 1 | 2 | 3 } user-marked unfamiliarity level
+          wordSeen: {}      // { [wordId]: count } low-frequency balancing for real words
         };
       }
 
@@ -1985,6 +2068,7 @@
         base.fsrs = raw.fsrs && typeof raw.fsrs === 'object' ? raw.fsrs : {};
         base.confusions = raw.confusions && typeof raw.confusions === 'object' ? raw.confusions : {};
         base.manualLevels = raw.manualLevels && typeof raw.manualLevels === 'object' ? raw.manualLevels : {};
+        base.wordSeen = raw.wordSeen && typeof raw.wordSeen === 'object' ? raw.wordSeen : {};
         if (Object.keys(base.kanaStats).length === 0 && raw.mistakes && typeof raw.mistakes === 'object') {
           Object.entries(raw.mistakes).forEach(([id, cnt]) => {
             const wrong = Number(cnt) || 0;
@@ -2303,7 +2387,14 @@
         el.addEventListener('touchcancel', cancelLp, { passive: true });
       }
 
-      function getKanaWeight(kanaId, skill = getActiveSkill()) {
+      function getSkillSeenCount(kanaId, skill = getActiveSkill()) {
+        const stats = getCurrentUser().stats;
+        const fc = stats.fsrs && stats.fsrs[getSkillKey(kanaId, skill)];
+        if (fc && typeof fc.reps === 'number') return fc.reps;
+        return 0;
+      }
+
+      function getKanaWeight(kanaId, skill = getActiveSkill(), poolAvgSeen = null) {
         const stats = getCurrentUser().stats;
         const ks = stats.kanaStats[kanaId];
         const fc = stats.fsrs[getSkillKey(kanaId, skill)];
@@ -2338,6 +2429,18 @@
           }
         }
 
+        // Low-frequency / under-exposed balancing across active pool
+        if (poolAvgSeen !== null && poolAvgSeen > 0) {
+          const skillSeen = getSkillSeenCount(kanaId, skill);
+          if (skillSeen === 0) {
+            weight += Math.min(3.2, 1.8 + poolAvgSeen * 0.6);
+          } else if (skillSeen < poolAvgSeen) {
+            weight += Math.min(2.6, (poolAvgSeen - skillSeen) * 0.9);
+          } else if (skillSeen > poolAvgSeen + 1.5 && (!ks || !ks.wrong || ks.streak >= 2)) {
+            weight *= 0.72;
+          }
+        }
+
         const manualLv = getManualLevel(kanaId);
         if (manualLv > 0) {
           const info = UNFAM_LEVELS.find((x) => x.level === manualLv);
@@ -2363,9 +2466,13 @@
       }
 
       function pickWeightedWithInterleaving(pool, count, script, enableFsrs, enableInterleave) {
+        const skill = getActiveSkill();
+        const poolAvgSeen = pool.length > 0
+          ? pool.reduce((sum, it) => sum + getSkillSeenCount(it.id, skill), 0) / pool.length
+          : 0;
         const remaining = pool.map((item) => ({
           item,
-          weight: enableFsrs ? getKanaWeight(item.id) : 1.0
+          weight: enableFsrs ? getKanaWeight(item.id, skill, poolAvgSeen) : 1.0
         }));
         const picked = [];
         const n = Math.min(count, remaining.length);
@@ -2403,6 +2510,7 @@
       const state = {
         script: 'hiragana',       // 'hiragana' | 'katakana'
         drill: 'romaji2kana',     // 'romaji2kana' | 'kana2romaji' | 'audio2kana' | 'confusable' | 'words'
+        quizStarted: false,       // true after clicking Start on ready screen
         questions: [],            // [{ kind:'kana'|'word', item, userInput, rtSec, focusStart, isCorrect, grade, note }]
         graded: false,
         activeIndex: 0,
@@ -2500,11 +2608,14 @@
         });
 
         const kanaInput = isKanaInputDrill();
-        if (!kanaInput) {
+        const showPadControls = state.quizStarted && kanaInput && $('view-quiz').classList.contains('active');
+        if (!showPadControls) {
           setPadOpen(false);
+          $('padFabBtn').classList.add('hidden');
         } else {
-          $('padFabBtn').classList.toggle('hidden', state.padOpen || !$('view-quiz').classList.contains('active'));
+          $('padFabBtn').classList.toggle('hidden', state.padOpen);
         }
+        $('startNewBatchBtn').style.display = state.quizStarted ? '' : 'none';
 
         const hint = $('inputHintText');
         const scriptLabel = state.script === 'hiragana' ? '平假名' : '片假名';
@@ -2544,6 +2655,69 @@
         return map[state.drill] || sc;
       }
 
+      function renderQuizStartScreen() {
+        const prefs = getPrefs();
+        const rows = getActiveRows();
+        const activeRowSet = new Set(rows);
+        const pool = getPool();
+        const sc = state.script === 'hiragana' ? '平假名' : '片假名';
+
+        const drillMeta = {
+          romaji2kana: { title: `看音写字 · ${sc}`, desc: `看罗马字写出对应${sc}，支持系统日文输入法或悬浮键盘，点击开始后立即计时。` },
+          kana2romaji: { title: `看字读音 · ${sc}`, desc: `看${sc}输入对应罗马字读音（兼容 shi/si、tsu/tu 等拼法），点击开始后立即计时。` },
+          audio2kana:  { title: `听音默写 · ${sc}`, desc: `听真人日语发音默写${sc}，不显示罗马字，点击开始后自动播放第 1 题并计时。` },
+          confusable:  { title: `易混辨析 · ${sc}`, desc: `高密度交错训练经典形近易混${sc}与个人历史混淆对，点击开始后立即计时。` },
+          words:       { title: `真词实战 · ${sc}`, desc: `在真实高频日语词中读写${sc}并输入完整罗马字，交卷后可听真人整词朗读。` }
+        };
+        const info = drillMeta[state.drill] || drillMeta.romaji2kana;
+
+        let plannedCount = Math.min(prefs.batchCount, pool.length);
+        if (state.drill === 'words') {
+          let matching = REAL_WORDS.filter((w) => w.rows.every((r) => activeRowSet.has(r)));
+          if (matching.length < 4) matching = REAL_WORDS.filter((w) => w.rows.every((r) => SEION_ROWS.includes(r)));
+          plannedCount = Math.min(prefs.batchCount, matching.length);
+        } else if (state.drill === 'confusable') {
+          const groups = CONFUSABLES[state.script] || CONFUSABLES.hiragana;
+          const confIds = new Set();
+          groups.forEach((g) => g.forEach((id) => confIds.add(id)));
+          Object.keys(getCurrentUser().stats.confusions || {}).forEach((pair) => pair.split('->').forEach((id) => confIds.add(id)));
+          let confPool = pool.filter((it) => confIds.has(it.id));
+          if (confPool.length < 6) confPool = GOJUON.filter((it) => it.type === 'seion' && confIds.has(it.id));
+          plannedCount = Math.min(prefs.batchCount, confPool.length);
+        }
+
+        const rangeText = prefs.progressive
+          ? `渐进第 ${prefs.unlockedRowCount - 1} 关（${pool.length} 音）`
+          : `自由选行 · ${rows.length} 行（${pool.length} 音）`;
+        const markedCnt = Object.keys(getCurrentUser().stats.manualLevels || {}).length;
+        const stratText = state.drill === 'words'
+          ? '真实日语短词'
+          : (prefs.fsrsEnabled ? 'FSRS 智能加权' : '均匀随机');
+
+        $('startEmblem').textContent = state.script === 'hiragana' ? 'あ' : 'ア';
+        $('startModeTitle').textContent = info.title;
+        $('startModeDesc').textContent = info.desc;
+        $('startMetaGrid').innerHTML = `
+          <span class="start-meta-chip">范围：<strong>${rangeText}</strong></span>
+          <span class="start-meta-chip">本批题量：<strong>${plannedCount} ${state.drill === 'words' ? '词' : '题'}</strong></span>
+          <span class="start-meta-chip">出题策略：<strong>${stratText}</strong></span>
+          ${markedCnt > 0 ? `<span class="start-meta-chip">重点标记：<strong>${markedCnt} 音</strong></span>` : ''}
+        `;
+      }
+
+      function showQuizStartScreen() {
+        stopTimer();
+        state.quizStarted = false;
+        state.graded = false;
+        state.timerStart = null;
+        state.timerSeconds = 0;
+        $('timerDisplay').textContent = '00:00';
+        $('quizStartScreen').classList.remove('hidden');
+        $('quizActiveStage').classList.add('hidden');
+        syncModeUI();
+        renderQuizStartScreen();
+      }
+
       function startQuiz(customItems = null, customLabel = '') {
         const prefs = getPrefs();
         const activeRows = getActiveRows();
@@ -2554,6 +2728,10 @@
           showToast('当前题库为空，请在设置中勾选假名行');
           return;
         }
+
+        state.quizStarted = true;
+        $('quizStartScreen').classList.add('hidden');
+        $('quizActiveStage').classList.remove('hidden');
 
         let questions = [];
         let strategyText = '';
@@ -2570,11 +2748,17 @@
             wordPool = matching;
           }
           const cnt = customItems ? wordPool.length : Math.min(prefs.batchCount, wordPool.length);
-          const pickedWords = shuffle(wordPool).slice(0, cnt);
-          questions = pickedWords.map((w) => ({
+          const wordSeenMap = getCurrentUser().stats.wordSeen || {};
+          const pickedWords = customItems
+            ? shuffle(wordPool).slice(0, cnt)
+            : shuffle(wordPool)
+                .sort((a, b) => (wordSeenMap[a.id] || 0) - (wordSeenMap[b.id] || 0))
+                .slice(0, cnt);
+          const finalWords = shuffle(pickedWords);
+          questions = finalWords.map((w) => ({
             kind: 'word', item: w, userInput: '', rtSec: 0, focusStart: 0, isCorrect: null, grade: null, note: ''
           }));
-          strategyText = customLabel || `真人真词实战 · ${questions.length} 词`;
+          strategyText = customLabel || `真人真词实战 · 低频优先 · ${questions.length} 词`;
         } else if (state.drill === 'confusable' && !customItems) {
           // Build high-density confusable pairs from active pool (or full Seion if stage is early)
           const groups = CONFUSABLES[state.script] || CONFUSABLES.hiragana;
@@ -3252,6 +3436,8 @@
 
           const fb = card.querySelector('.q-feedback');
           if (q.kind === 'word') {
+            if (!user.stats.wordSeen) user.stats.wordSeen = {};
+            user.stats.wordSeen[q.item.id] = (user.stats.wordSeen[q.item.id] || 0) + 1;
             fb.innerHTML = `
               <div class="fb-answer">${isCorrect ? '读音正确' : '正确读音'}<span class="ans-main">${q.item.romaji}</span></div>
               <div class="fb-pair"><strong>${q.item.kanji}</strong> · ${q.item.meaning}（${q.item.hira} / ${q.item.kata}）</div>
@@ -3722,11 +3908,15 @@
         $('settingsModalBackdrop').classList.remove('open');
         const changed = JSON.stringify(getPrefs()) !== settingsSnapshot;
         syncModeUI();
-        if (forceRestart || changed) {
+        if (forceRestart) {
           startQuiz();
           const poolLen = getPool().length;
           const actual = state.questions.length;
           showToast(`已应用设置：当前范围 ${poolLen} 音，本批 ${actual} 题`);
+        } else if (changed) {
+          showQuizStartScreen();
+          const poolLen = getPool().length;
+          showToast(`已更新设置（范围 ${poolLen} 音），点击「开始测验」开始计时`);
         }
       }
 
@@ -3774,7 +3964,7 @@
               saveUserStore();
               syncUserHeader();
               renderStatsView();
-              startQuiz();
+              showQuizStartScreen();
               showToast(`已切换至学员「${u.name}」`);
             }
             $('userModalBackdrop').classList.remove('open');
@@ -3790,7 +3980,7 @@
               syncUserHeader();
               renderUserModalList();
               renderStatsView();
-              startQuiz();
+              showQuizStartScreen();
             });
           }
           listEl.appendChild(row);
@@ -3811,7 +4001,7 @@
         input.value = '';
         syncUserHeader();
         renderStatsView();
-        startQuiz();
+        showQuizStartScreen();
         $('userModalBackdrop').classList.remove('open');
         showToast(`欢迎新学员「${name}」，默认全清音 46 音 · 每批 20 题！`);
       }
@@ -3823,8 +4013,9 @@
         document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.view === viewName));
         document.querySelectorAll('.view-section').forEach((sec) => sec.classList.toggle('active', sec.id === `view-${viewName}`));
         const isQuiz = viewName === 'quiz';
-        document.body.classList.toggle('pad-open', isQuiz && state.padOpen);
-        $('padFabBtn').classList.toggle('hidden', !isQuiz || !isKanaInputDrill() || state.padOpen);
+        document.body.classList.toggle('pad-open', isQuiz && state.quizStarted && state.padOpen);
+        $('padFabBtn').classList.toggle('hidden', !isQuiz || !state.quizStarted || !isKanaInputDrill() || state.padOpen);
+        if (isQuiz && !state.quizStarted) renderQuizStartScreen();
         if (viewName === 'chart') renderCharts();
         if (viewName === 'stats') renderStatsView();
       }
@@ -3837,16 +4028,18 @@
         const btn = e.target.closest('.seg-btn');
         if (!btn) return;
         state.script = btn.dataset.script;
-        startQuiz();
+        showQuizStartScreen();
       });
 
       $('drillSegment').addEventListener('click', (e) => {
         const btn = e.target.closest('.seg-btn');
         if (!btn) return;
         state.drill = btn.dataset.drill;
-        startQuiz();
+        showQuizStartScreen();
       });
 
+      $('beginQuizBtn').addEventListener('click', () => startQuiz());
+      $('startOpenSettingsBtn').addEventListener('click', openSettingsModal);
       $('startNewBatchBtn').addEventListener('click', () => startQuiz());
       $('nextBatchBtn').addEventListener('click', () => startQuiz());
 
@@ -4020,7 +4213,7 @@
             });
             userStore.users = parsed.users;
             userStore.activeUserId = parsed.users.some((u) => u.id === parsed.activeUserId) ? parsed.activeUserId : parsed.users[0].id;
-            saveUserStore(); syncUserHeader(); renderUserModalList(); renderStatsView(); startQuiz();
+            saveUserStore(); syncUserHeader(); renderUserModalList(); renderStatsView(); showQuizStartScreen();
             showToast(`成功导入 ${parsed.users.length} 个学员档案`);
           } catch (_) { showToast('备份文件格式无效'); }
           e.target.value = '';
@@ -4073,7 +4266,7 @@
         const u = getCurrentUser();
         if (!confirm(`确定要重置学员「${u.name}」的 FSRS 曲线与全部学习记录吗？`)) return;
         u.stats = createEmptyStats();
-        saveUserStore(); renderStatsView(); startQuiz();
+        saveUserStore(); renderStatsView(); showQuizStartScreen();
         showToast(`已重置「${u.name}」的档案`);
       });
 
@@ -4092,8 +4285,21 @@
           $('traceModalBackdrop').classList.remove('open');
           return;
         }
+        const anyModalOpen = $('settingsModalBackdrop').classList.contains('open')
+          || $('userModalBackdrop').classList.contains('open')
+          || $('traceModalBackdrop').classList.contains('open');
+        if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.altKey && !anyModalOpen) {
+          if ($('view-quiz').classList.contains('active') && !state.quizStarted) {
+            const tag = (document.activeElement && document.activeElement.tagName) || '';
+            if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
+              e.preventDefault();
+              startQuiz();
+              return;
+            }
+          }
+        }
         if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-          if ($('view-quiz').classList.contains('active') && !state.graded) {
+          if ($('view-quiz').classList.contains('active') && state.quizStarted && !state.graded) {
             e.preventDefault();
             gradeQuiz();
           }
@@ -4122,7 +4328,7 @@
       syncUserHeader();
       initPadDrag();
       initTraceCanvas();
-      startQuiz();
+      showQuizStartScreen();
     })();
   </script>
 </body>
