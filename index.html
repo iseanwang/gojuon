@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" id="metaThemeColor" content="#faf7f2" />
   <title>五十音道场 · 科学记忆与真人听音训练</title>
   <style>
     :root {
@@ -782,10 +786,31 @@
       background: var(--surface); color: var(--ink); font-family: inherit;
       font-size: 17px; font-weight: 600; cursor: pointer; transition: var(--transition);
       display: grid; place-items: center;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      -webkit-touch-callout: none; user-select: none;
     }
     .kana-key:hover { background: var(--indigo); border-color: var(--indigo); color: #fff; transform: translateY(-1px); }
+    .kana-key:active { transform: scale(0.94); background: var(--indigo); border-color: var(--indigo); color: #fff; }
     .kana-key.selected-val { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
-    [data-theme="dark"] .kana-key:hover { color: #0e131d; }
+    [data-theme="dark"] .kana-key:hover, [data-theme="dark"] .kana-key:active { color: #0e131d; }
+
+    .btn, .seg-btn, .nav-tab, .pad-mode-btn, .chart-cell, .weak-chip, .pad-fab, .audio-prompt-btn {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .chart-cell, .weak-chip, .q-card-top, .q-prompt, .q-subhint {
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    .q-input.pad-active-input {
+      cursor: pointer;
+      caret-color: transparent;
+    }
+    .q-card.focused .q-input.pad-active-input {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px var(--indigo-soft);
+      background: var(--surface);
+    }
 
     .pad-fab {
       position: fixed; right: 22px; bottom: 22px; z-index: 550;
@@ -1206,8 +1231,10 @@
       .kana-pad-grouped { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      body.pad-open .app-shell { padding-bottom: 390px; }
-      .app-shell { padding: 12px 12px calc(76px + env(safe-area-inset-bottom)); }
+      body.pad-open .app-shell { padding-bottom: calc(360px + env(safe-area-inset-bottom)); }
+      .app-shell {
+        padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
 
       /* Mobile 2-row compact header */
       .topbar { gap: 10px; margin-bottom: 14px; }
@@ -1301,24 +1328,34 @@
       .footer-buttons { width: 100%; display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
       .footer-buttons .btn { width: 100%; padding: 11px 12px; font-size: 14.5px; }
 
-      /* Mobile Bottom-Sheet Floating Keypad */
+      /* Mobile Bottom-Sheet Floating Keypad (iPhone optimized) */
       .kana-pad-panel {
         bottom: 0; left: 0; right: 0; transform: none;
         width: 100%;
         border-radius: 20px 20px 0 0;
         border-left: none; border-right: none; border-bottom: none;
-        padding: 11px 12px calc(12px + env(safe-area-inset-bottom));
+        padding: 10px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
       }
       .pad-drag-grip { display: none; }
-      .kana-pad-head { gap: 6px; margin-bottom: 8px; padding-bottom: 8px; cursor: default; }
-      .kana-pad-controls { width: 100%; justify-content: space-between; }
-      .pad-mode-btn { padding: 4px 6px; font-size: 11.5px; }
-      #kanaPadKeys { max-height: 36dvh; }
-      .kana-key { height: 40px; font-size: 18px; }
+      .kana-pad-head { gap: 6px; margin-bottom: 8px; padding-bottom: 7px; cursor: default; }
+      .kana-pad-active { width: 100%; justify-content: space-between; flex-wrap: nowrap; gap: 4px; }
+      .pad-current-pill { font-size: 12px; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 145px; }
+      .kana-pad-active .btn-sm { padding: 5px 8px; min-height: 30px; font-size: 12px; }
+      .kana-pad-controls { width: 100%; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+      .pad-mode-seg { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .pad-mode-btn { padding: 5px 2px; font-size: 11px; text-align: center; white-space: nowrap; }
+      #kanaPadKeys {
+        max-height: 34dvh;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .kana-key { height: 39px; font-size: 18px; border-radius: 9px; }
+      .kana-pad-compact .kana-key { height: 46px; font-size: 21px; }
       .pad-fab {
-        right: 14px;
+        right: max(14px, env(safe-area-inset-right));
         bottom: calc(16px + env(safe-area-inset-bottom));
-        padding: 10px 15px;
+        padding: 11px 16px;
+        font-size: 13.5px;
       }
 
       /* Mobile Bottom-Sheet Modals with sticky header & footer */
@@ -1326,6 +1363,8 @@
       .modal-card {
         max-width: 100%;
         max-height: 88dvh;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
         border-radius: 22px 22px 0 0;
         padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
       }
@@ -2816,13 +2855,13 @@
 
         syncModeUI();
         renderQuizCards();
+        syncInputsForPadMode();
         renderKanaPad();
         updateProgress();
         startTimer();
 
-        const firstInput = quizGrid.querySelector('.q-input');
-        if (firstInput) {
-          firstInput.focus({ preventScroll: true });
+        if (state.questions.length > 0) {
+          activateCard(0, { focusInput: !state.padOpen, triggerAudio: false, scroll: state.padOpen });
           if (state.drill === 'audio2kana' && getPrefs().autoAudio && state.questions[0]) {
             setTimeout(() => playHumanAudio('kana', state.questions[0].item.id), 180);
           }
@@ -2910,23 +2949,32 @@
             else playHumanAudio('kana', q.item.id, btnEl);
           };
 
-          topSpeak.addEventListener('click', () => triggerCardAudio(topSpeak));
+          topSpeak.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerCardAudio(topSpeak);
+          });
           if (bigAudioBtn) {
-            bigAudioBtn.addEventListener('click', () => {
+            bigAudioBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
               triggerCardAudio(bigAudioBtn);
-              input.focus({ preventScroll: true });
+              activateCard(idx, { focusInput: !state.padOpen, triggerAudio: false, scroll: state.padOpen });
             });
           }
 
+          card.addEventListener('click', (e) => {
+            if (!state.padOpen || state.graded) return;
+            if (e.target.closest('button')) return;
+            activateCard(idx, { focusInput: false, triggerAudio: isAudioMode, scroll: true });
+          });
+
           // Response Time (Fluency) tracking
           input.addEventListener('focus', () => {
-            state.activeIndex = idx;
-            quizGrid.querySelectorAll('.q-card.focused').forEach((c) => c.classList.remove('focused'));
-            card.classList.add('focused');
-            if (!state.graded && !q.focusStart) {
-              q.focusStart = performance.now();
+            if (state.padOpen && !state.graded) {
+              input.blur();
+              activateCard(idx, { focusInput: false, triggerAudio: false, scroll: true });
+              return;
             }
-            updatePadActiveIndicator();
+            activateCard(idx, { focusInput: false, triggerAudio: false, scroll: false });
           });
 
           input.addEventListener('blur', () => {
@@ -2981,15 +3029,50 @@
         });
       }
 
-      function focusCard(idx) {
+      function syncInputsForPadMode() {
+        const suppressIme = state.padOpen && !state.graded;
+        quizGrid.querySelectorAll('.q-input').forEach((inp) => {
+          if (suppressIme) {
+            inp.setAttribute('inputmode', 'none');
+            inp.readOnly = true;
+            inp.classList.add('pad-active-input');
+          } else {
+            inp.removeAttribute('inputmode');
+            inp.readOnly = state.graded;
+            inp.classList.remove('pad-active-input');
+          }
+        });
+      }
+
+      function activateCard(idx, opts = {}) {
+        const { focusInput = !state.padOpen, triggerAudio = false, scroll = true } = opts;
         const inputs = Array.from(quizGrid.querySelectorAll('.q-input'));
         if (!inputs[idx]) return;
-        inputs[idx].focus({ preventScroll: true });
-        ensureCardVisibleAbovePad(inputs[idx]);
-        if (state.drill === 'audio2kana' && getPrefs().autoAudio && !state.graded) {
+        const q = state.questions[idx];
+        const card = inputs[idx].closest('.q-card');
+
+        state.activeIndex = idx;
+        quizGrid.querySelectorAll('.q-card.focused').forEach((c) => c.classList.remove('focused'));
+        if (card) card.classList.add('focused');
+        if (q && !state.graded && !q.focusStart) {
+          q.focusStart = performance.now();
+        }
+        updatePadActiveIndicator();
+
+        if (focusInput && !state.padOpen && !state.graded) {
+          inputs[idx].focus({ preventScroll: true });
+        }
+        if (scroll && state.padOpen) {
+          ensureCardVisibleAbovePad(inputs[idx]);
+        }
+        if (triggerAudio && state.drill === 'audio2kana' && getPrefs().autoAudio && !state.graded) {
           const btn = quizGrid.querySelector(`[data-audio-play="${idx}"]`);
           playHumanAudio('kana', state.questions[idx].item.id, btn);
         }
+      }
+
+      function focusCard(idx) {
+        activateCard(idx, { focusInput: !state.padOpen, triggerAudio: true, scroll: true });
       }
 
       function focusNextInput(currentIdx) {
@@ -3103,18 +3186,35 @@
         });
       }
 
-      function setPadOpen(open) {
-        const allow = isKanaInputDrill() && $('view-quiz').classList.contains('active');
+      function setPadOpen(open, opts = {}) {
+        const { focusIme = false } = opts;
+        const allow = state.quizStarted && isKanaInputDrill() && $('view-quiz').classList.contains('active');
         state.padOpen = allow ? Boolean(open) : false;
         kanaPadPanel.classList.toggle('open', state.padOpen);
         document.body.classList.toggle('pad-open', state.padOpen);
         $('padFabBtn').classList.toggle('hidden', !allow || state.padOpen);
+
         if (state.padOpen) {
+          // Dismiss native iOS/mobile IME keyboard immediately when opening floating keypad
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          syncInputsForPadMode();
           const curQ = state.questions[state.activeIndex];
           if (curQ && !state.graded && !curQ.userInput.trim()) {
             curQ.focusStart = performance.now();
           }
           renderKanaPad();
+          activateCard(state.activeIndex, { focusInput: false, triggerAudio: false, scroll: true });
+        } else {
+          syncInputsForPadMode();
+          if (focusIme && allow && !state.graded) {
+            const inputs = Array.from(quizGrid.querySelectorAll('.q-input'));
+            const idx = Math.max(0, Math.min(state.activeIndex, inputs.length - 1));
+            if (inputs[idx]) {
+              inputs[idx].focus({ preventScroll: true });
+            }
+          }
         }
       }
 
@@ -3131,8 +3231,13 @@
         if (!card) return;
         const cRect = card.getBoundingClientRect();
         const pRect = kanaPadPanel.getBoundingClientRect();
-        if (cRect.bottom > pRect.top - 14 || cRect.top < 16) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const padTop = pRect.height > 0 ? pRect.top : window.innerHeight * 0.6;
+        const safeTop = 14;
+        const safeBottom = padTop - 14;
+        if (cRect.bottom > safeBottom || cRect.top < safeTop) {
+          const visibleCenter = (safeTop + safeBottom) / 2;
+          const cardCenter = (cRect.top + cRect.bottom) / 2;
+          window.scrollBy({ top: cardCenter - visibleCenter, behavior: 'smooth' });
         }
       }
 
@@ -3201,8 +3306,7 @@
           if (idx + 1 < inputs.length) {
             focusCard(idx + 1);
           } else {
-            targetInput.focus({ preventScroll: true });
-            updatePadActiveIndicator();
+            activateCard(idx, { focusInput: false, triggerAudio: false, scroll: true });
           }
         });
         return btn;
@@ -4048,8 +4152,7 @@
         const filled = state.questions.filter((q) => q.userInput.trim()).length;
         if (filled === 0) {
           showToast('你还没有填写任何答案哦！');
-          const first = quizGrid.querySelector('.q-input');
-          if (first) first.focus();
+          focusCard(0);
           return;
         }
         gradeQuiz();
@@ -4068,7 +4171,7 @@
 
       // Floating Pad controls
       $('padFabBtn').addEventListener('click', () => setPadOpen(true));
-      $('closePadBtn').addEventListener('click', () => setPadOpen(false));
+      $('closePadBtn').addEventListener('click', () => setPadOpen(false, { focusIme: true }));
       $('resetPadPosBtn').addEventListener('click', resetPadPosition);
       $('shufflePadBtn').addEventListener('click', () => {
         if (state.padMode === 'compact' && state.questions[state.activeIndex]) {
@@ -4098,7 +4201,7 @@
         state.questions[idx].userInput = '';
         updateProgress();
         updatePadActiveIndicator();
-        inputs[idx].focus({ preventScroll: true });
+        if (!state.padOpen) inputs[idx].focus({ preventScroll: true });
       });
 
       // Settings Modal wiring
@@ -4309,6 +4412,8 @@
       // Theme
       function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
+        const metaTheme = $('metaThemeColor');
+        if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#12161f' : '#faf7f2');
         try { localStorage.setItem('gojuon_dojo_theme', theme); } catch (_) {}
         $('themeIcon').innerHTML = theme === 'dark'
           ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
