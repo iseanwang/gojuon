@@ -2825,33 +2825,22 @@
               const rowEl = document.createElement('div');
               rowEl.className = `kana-pad-row ${isDakuon ? 'dakuon-row' : ''}`;
               const rowItems = allItems.filter((it) => it.row === rowName);
-              if (isRowShuffled) {
-                const shuffledRow = shuffle(rowItems);
-                shuffledRow.forEach((it) => rowEl.appendChild(createKanaKeyButton(it)));
-                for (let k = shuffledRow.length; k < 5; k++) {
+              for (let col = 0; col < 5; col++) {
+                const found = rowItems.find((it) => it.col === col);
+                if (found) rowEl.appendChild(createKanaKeyButton(found));
+                else {
                   const emp = document.createElement('div');
                   emp.className = 'kana-key-empty';
                   emp.textContent = '·';
                   rowEl.appendChild(emp);
-                }
-              } else {
-                for (let col = 0; col < 5; col++) {
-                  const found = rowItems.find((it) => it.col === col);
-                  if (found) rowEl.appendChild(createKanaKeyButton(found));
-                  else {
-                    const emp = document.createElement('div');
-                    emp.className = 'kana-key-empty';
-                    emp.textContent = '·';
-                    rowEl.appendChild(emp);
-                  }
                 }
               }
               grid.appendChild(rowEl);
             });
             kanaPadKeys.appendChild(grid);
           };
-          buildGroup(SEION_ROWS, isRowShuffled ? '清音 · 行序与行内已打乱' : '清音 · 五十音行序', false);
-          buildGroup(DAKUON_ROWS, isRowShuffled ? '浊音・半浊音 · 已打乱' : '浊音・半浊音', true);
+          buildGroup(SEION_ROWS, isRowShuffled ? '清音 · 行序已打乱（行内保序）' : '清音 · 五十音行序', false);
+          buildGroup(DAKUON_ROWS, isRowShuffled ? '浊音・半浊音 · 行序已打乱' : '浊音・半浊音', true);
         } else if (state.padMode === 'compact') {
           const idx = Math.max(0, Math.min(state.activeIndex, state.questions.length - 1));
           const q = state.questions[idx];
