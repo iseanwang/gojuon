@@ -774,6 +774,8 @@
     .kana-pad-row.dakuon-row { border-color: rgba(201, 74, 56, 0.24); }
     .kana-key-empty { height: 34px; display: grid; place-items: center; color: var(--border-strong); font-size: 12px; user-select: none; }
     .kana-pad-flat { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+    .kana-pad-compact-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    .kana-pad-compact-grid .kana-key { height: 42px; font-size: 20px; }
 
     .kana-key {
       height: 34px; width: 100%; border-radius: 8px; border: 1px solid var(--border);
@@ -1761,12 +1763,18 @@
       // Visual confusable groups (research-backed interleaving sets)
       const CONFUSABLES = {
         hiragana: [
-          ['nu', 'me'], ['wa', 're', 'ne'], ['sa', 'ki'], ['ru', 'ro'],
-          ['a', 'o'], ['ha', 'ho', 'ma'], ['i', 'ri'], ['chi', 'ra'], ['u', 'tsu'], ['no', 'me', 'nu']
+          ['nu', 'me', 'no'], ['wa', 're', 'ne'], ['sa', 'ki', 'chi'], ['ru', 'ro', 'so'],
+          ['a', 'o', 'su', 'mu'], ['ha', 'ho', 'ma', 'yo'], ['i', 'ri', 'ko'], ['chi', 'ra', 'sa'],
+          ['u', 'tsu', 'ra'], ['ke', 'ni', 'ta', 'na'], ['te', 'to', 'so'], ['shi', 'mo', 'n'],
+          ['mi', 'mu', 'me'], ['ku', 'he', 'shi'], ['se', 'sa', 'e'], ['fu', 'bu', 'pu'],
+          ['ji', 'di'], ['zu', 'du'], ['ba', 'pa'], ['bi', 'pi'], ['bu', 'pu'], ['be', 'pe'], ['bo', 'po']
         ],
         katakana: [
-          ['shi', 'tsu'], ['so', 'n'], ['a', 'ma'], ['ku', 'ke', 'ta'],
-          ['ko', 'yu'], ['wa', 'u', 'fu'], ['no', 'me', 'na'], ['ri', 'ru', 're'], ['chi', 'te'], ['su', 'nu']
+          ['shi', 'tsu', 'so', 'n'], ['a', 'ma', 'ya'], ['ku', 'ke', 'ta', 'wa', 'fu', 'ra'],
+          ['ko', 'yu', 'yo', 'ro', 'e'], ['wa', 'u', 'fu', 'ra', 'wo'], ['no', 'me', 'na', 'nu'],
+          ['ri', 'ru', 're', 'ha'], ['chi', 'te', 'mo', 'ki'], ['su', 'nu', 'ma'],
+          ['sa', 'se', 'hi', 'ka'], ['ni', 'mi', 'ko'], ['ne', 'ho', 'o', 'ki'], ['he', 'mu', 'n'],
+          ['ji', 'di'], ['zu', 'du'], ['ba', 'pa'], ['bi', 'pi'], ['bu', 'pu'], ['be', 'pe'], ['bo', 'po']
         ]
       };
 
@@ -2602,6 +2610,66 @@
       // ============================
       // 7. Floating Draggable Kana Keypad
       // ============================
+      let renderedCompactForIdx = -1;
+
+      function buildCompactCandidatesForQuestion(q, allItems, itemMap) {
+        const target = q.item;
+        const limit = Math.min(10, allItems.length);
+        const pickedIds = new Set([target.id]);
+        const result = [target];
+
+        const tryAdd = (it) => {
+          if (!it || pickedIds.has(it.id) || result.length >= limit) return false;
+          pickedIds.add(it.id);
+          result.push(it);
+          return true;
+        };
+
+        // 1. Visually confusable & personally confused partners (highest priority, up to 4)
+        const confPartners = shuffle(getConfusablePartners(target.id, state.script))
+          .map((id) => itemMap.get(id))
+          .filter(Boolean);
+        let confAdded = 0;
+        for (const it of confPartners) {
+          if (confAdded >= 4 || result.length >= limit) break;
+          if (tryAdd(it)) confAdded++;
+        }
+
+        // 2. User's weak / error-prone / FSRS-urgent kana (up to 3)
+        const weakPool = allItems
+          .filter((it) => !pickedIds.has(it.id))
+          .map((it) => ({ it, w: getKanaWeight(it.id) }))
+          .filter((x) => x.w > 1.35)
+          .sort((a, b) => (b.w + Math.random() * 0.8) - (a.w + Math.random() * 0.8));
+        let weakAdded = 0;
+        for (const entry of weakPool) {
+          if (weakAdded >= 3 || result.length >= limit) break;
+          if (tryAdd(entry.it)) weakAdded++;
+        }
+
+        // 3. Same-row or same-vowel distractors (up to 2)
+        const neighborPool = shuffle(
+          allItems.filter((it) => !pickedIds.has(it.id) && (it.row === target.row || it.col === target.col))
+        );
+        let neighborAdded = 0;
+        for (const it of neighborPool) {
+          if (neighborAdded >= 2 || result.length >= limit) break;
+          if (tryAdd(it)) neighborAdded++;
+        }
+
+        // 4. Fill remaining slots randomly from active pool
+        for (const it of shuffle(allItems)) {
+          if (result.length >= limit) break;
+          tryAdd(it);
+        }
+
+        return {
+          items: shuffle(result),
+          confCount: confAdded,
+          weakCount: weakAdded
+        };
+      }
+
       function updatePadActiveIndicator() {
         const pill = $('padCurrentPill');
         if (!pill || state.questions.length === 0) return;
@@ -2616,6 +2684,11 @@
         } else {
           const note = q.item.promptNote ? ` (${q.item.promptNote})` : '';
           pill.innerHTML = `#${num} · <span class="pad-prompt-val">${q.item.romaji}</span>${note}`;
+        }
+
+        if (state.padOpen && state.padMode === 'compact' && renderedCompactForIdx !== idx) {
+          renderKanaPad();
+          return;
         }
 
         const curVal = q.userInput.trim();
@@ -2734,6 +2807,7 @@
         kanaPadKeys.innerHTML = '';
 
         if (state.padMode === 'grouped' || state.padMode === 'rowshuffled') {
+          renderedCompactForIdx = -1;
           const isRowShuffled = state.padMode === 'rowshuffled';
           const activeRowSet = new Set(allItems.map((it) => it.row));
           const buildGroup = (rowList, labelText, isDakuon) => {
@@ -2779,16 +2853,33 @@
           buildGroup(SEION_ROWS, isRowShuffled ? '清音 · 行序与行内已打乱' : '清音 · 五十音行序', false);
           buildGroup(DAKUON_ROWS, isRowShuffled ? '浊音・半浊音 · 已打乱' : '浊音・半浊音', true);
         } else if (state.padMode === 'compact') {
-          const batchIds = new Set(state.questions.filter((q) => q.kind === 'kana').map((q) => q.item.id));
-          const batchItems = Array.from(batchIds).map((id) => itemMap.get(id)).filter(Boolean);
-          const targetTotal = Math.min(allItems.length, Math.max(15, batchItems.length + 6));
-          const distractors = shuffle(allItems.filter((it) => !batchIds.has(it.id)))
-            .slice(0, Math.max(0, targetTotal - batchItems.length));
-          const flat = document.createElement('div');
-          flat.className = 'kana-pad-flat';
-          shuffle([...batchItems, ...distractors]).forEach((it) => flat.appendChild(createKanaKeyButton(it)));
-          kanaPadKeys.appendChild(flat);
+          const idx = Math.max(0, Math.min(state.activeIndex, state.questions.length - 1));
+          const q = state.questions[idx];
+          renderedCompactForIdx = idx;
+          if (q && q.kind === 'kana') {
+            const cacheKey = `${state.script}:${allItems.length}`;
+            if (!q.compactCache || q.compactCache.key !== cacheKey) {
+              q.compactCache = {
+                key: cacheKey,
+                data: buildCompactCandidatesForQuestion(q, allItems, itemMap)
+              };
+            }
+            const { items, confCount, weakCount } = q.compactCache.data;
+            const tags = [];
+            if (confCount > 0) tags.push(`含 ${confCount} 个形似项`);
+            if (weakCount > 0) tags.push(`含 ${weakCount} 个易错项`);
+            const label = document.createElement('div');
+            label.className = 'kana-pad-section-label';
+            label.textContent = `#${String(idx + 1).padStart(2, '0')} 专属候选（${tags.length ? tags.join(' · ') : '同音/近形干扰'}）`;
+            kanaPadKeys.appendChild(label);
+
+            const grid = document.createElement('div');
+            grid.className = 'kana-pad-compact-grid';
+            items.forEach((it) => grid.appendChild(createKanaKeyButton(it)));
+            kanaPadKeys.appendChild(grid);
+          }
         } else {
+          renderedCompactForIdx = -1;
           const flat = document.createElement('div');
           flat.className = 'kana-pad-flat';
           shuffle(allItems).forEach((it) => flat.appendChild(createKanaKeyButton(it)));
@@ -3559,7 +3650,13 @@
       $('padFabBtn').addEventListener('click', () => setPadOpen(true));
       $('closePadBtn').addEventListener('click', () => setPadOpen(false));
       $('resetPadPosBtn').addEventListener('click', resetPadPosition);
-      $('shufflePadBtn').addEventListener('click', renderKanaPad);
+      $('shufflePadBtn').addEventListener('click', () => {
+        if (state.padMode === 'compact' && state.questions[state.activeIndex]) {
+          delete state.questions[state.activeIndex].compactCache;
+          renderedCompactForIdx = -1;
+        }
+        renderKanaPad();
+      });
       $('padPlayBtn').addEventListener('click', () => {
         const q = state.questions[state.activeIndex];
         if (q) playHumanAudio(q.kind === 'word' ? 'word' : 'kana', q.item.id);
